@@ -61,9 +61,9 @@ header{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-fil
 .menu.open .msoc{opacity:1;transition-delay:.8s}
 
 /* Hero: the pad starts edge-on, a single line of light. Scrolling swings it open toward you while a scan line develops the print across the glass. */
-/* 420svh of reveal plus a short 40svh beat where the finished pad holds still (HOLD in main.js) */
-.hero{position:relative;height:460svh;background:#000}
-.scene{position:sticky;top:var(--hdr,0px);height:calc(100svh - var(--hdr,0px));overflow:clip;isolation:isolate;perspective:1600px}
+/* A pinned scene: 160svh of scroll-scrubbed reveal plus a 60svh hold (HERO_HOLD in main.js) */
+.hero{position:relative;height:320svh;background:#000}
+.scene{position:sticky;top:var(--hdr,0px);height:calc(100svh - var(--hdr,0px));will-change:transform,opacity;overflow:clip;isolation:isolate;perspective:1600px}
 .halo{position:absolute;left:0;right:0;top:-50%;height:200%;z-index:0;pointer-events:none;opacity:var(--ho,0);transform:translateY(var(--hdy,0px));will-change:transform,opacity;background:radial-gradient(ellipse min(60vw,900px) min(46vh,420px) at 50% 50%,rgba(255,255,255,.11),rgba(255,255,255,.03) 50%,transparent 75%)}
 .edge{position:absolute;z-index:2;left:50%;top:50%;height:2px;width:calc(var(--pw,600px) * 1.12);transform:translate(-50%,-50%) translateY(var(--hdy,0px)) scaleX(var(--ea,0));opacity:var(--eo,0);will-change:transform,opacity;border-radius:2px;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 12%,#fff 50%,rgba(255,255,255,.9) 88%,transparent);box-shadow:0 0 14px 2px rgba(255,255,255,.55),0 0 60px 8px rgba(255,255,255,.18)}
@@ -86,7 +86,6 @@ header{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-fil
 .cue{position:absolute;z-index:3;left:50%;bottom:clamp(24px,4vw,40px);margin:0;transform:translateX(-50%);display:grid;justify-items:center;gap:10px;font:400 11px var(--display);letter-spacing:.34em;text-transform:uppercase;color:var(--g);opacity:var(--cue,1)}
 .cue::after{content:"";width:1px;height:36px;background:linear-gradient(var(--g),transparent)}
 .scene::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--cp,0);background:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 18%,transparent 40%)}
-@media (prefers-reduced-motion:reduce){.hero{height:100svh}}
 .hud{position:absolute;z-index:2;font:400 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--g);display:grid;gap:4px}
 .hud b{color:var(--wh);font-weight:400}
 .hud.tl{top:clamp(20px,4vw,40px);left:max(5vw,16px)}
@@ -324,3 +323,7 @@ legend{font:400 11px var(--display);letter-spacing:.14em;text-transform:uppercas
 /* Menu at a calmer scale: smaller close mark, links in a column no wider than the site's content */
 .mclose svg{width:24px;height:24px}
 .mlinks{width:min(100%,760px)}
+/* The sections after the hero slide over its scene as it drifts away */
+.hero~section,.hero~footer{position:relative;z-index:1}
+.specbar{background:var(--bk)}
+@media (prefers-reduced-motion:reduce){.hero{height:auto}}

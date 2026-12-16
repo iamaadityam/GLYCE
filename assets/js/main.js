@@ -8,8 +8,8 @@ const lite=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrenc
 if(lite)document.documentElement.classList.add('lite');
 // The page transition's tile columns: a multiple of the menu's five panes, so every pane edge is also a tile edge.
 const tileCols=()=>innerWidth<700||lite?10:15;
-// After the hero and anatomy reveals finish, they hold still for this fraction of a screen: long enough to take in, short enough not to drag.
-// Keep in step with the extra 40svh on .hero and .xtrack in styles.css.
+// After the anatomy reveal finishes, it holds still for this fraction of a screen: long enough to take in, short enough not to drag.
+// Keep in step with the extra 40svh on .xtrack in styles.css.
 const HOLD=.4;
 // Scroll-driven reveals ease toward where the scroll says they should be instead of jumping there, so wheel notches
 // and trackpad flicks turn into one continuous glide. Frame-rate independent; idles when caught up.
@@ -204,18 +204,23 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
   const q=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
   addEventListener('scroll',q,{passive:true});addEventListener('resize',q);draw();
 })();
-// Hero reveal, driven by scroll. The pad starts edge-on as a line of light, swings open toward you,
-// a scan line develops the print across the glass, then it settles face-up with the title below and holds for a short beat.
+// Hero reveal, scrubbed by scroll in the manner of Apple's product pages. The scene pins under the header and the reveal
+// plays over a short scroll (about one and a half screens): the pad starts edge-on as a line of light, swings open toward
+// you, a scan line develops the print, then it settles face-up with the title below. It eases toward the scroll position
+// so wheel notches glide. The finished pad then holds for a little over half a screen, and as the page moves on the scene
+// drifts up slower than the page and dims while the next section slides over it.
+// HERO_HOLD is in screens; keep .hero's height in styles.css in step (100svh scene + 160svh reveal + 60svh hold).
+const HERO_HOLD=.6;
 (()=>{
   const hero=$('top'),scene=$('scene'),pad=$('pad'),num=$('meterN');if(!hero)return;
   const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
-  let W=0,H=0,mobile=false,pw=0,queued=false,hdr=0,lastP=-1,toward=null;
+  let W=0,H=0,mobile=false,pw=0,hdr=0,lastP=-1,queued=false,toward=null,lastX=-1;
   const size=()=>{const hd=document.querySelector('.top');hdr=hd?hd.offsetHeight:0;hero.style.setProperty('--hdr',hdr+'px');
-    W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');lastP=-1;render(toward&&toward.cur()!=null?toward.cur():target());if(toward)toward(target())};
-  const set=(k,v)=>hero.style.setProperty(k,v);
-  // The reveal finishes a little early; the rest is a short hold where the finished pad stays put.
-  const total=()=>hero.offsetHeight-H-H*HOLD;
+    W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');
+    lastP=-1;render(toward&&toward.cur()!=null?toward.cur():target());if(toward)toward(target());exit()};
+  const total=()=>hero.offsetHeight-H-H*HERO_HOLD;
   const target=()=>{const t=total();return still||t<=0?1:cl((scrollY+hdr-hero.offsetTop)/t)};
+  const set=(k,v)=>hero.style.setProperty(k,v);
   const render=p=>{if(p===lastP)return;lastP=p;
     const a=ease(cl(p/.14)),b=ease(cl((p-.1)/.3)),s=cl((p-.2)/.46),c=ease(cl((p-.52)/.3)),d=ease(cl((p-.84)/.14));
     const cyMid=H*.5,cyEnd=H*(mobile?.36:.39);
@@ -235,8 +240,12 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
     set('--cue',(1-cl(p*10)).toFixed(3));
     hero.toggleAttribute('data-ready',d>.5);
   };
+  // Exit: once the pin releases, the scene trails the page (moves up at 60% speed), eases back a touch and dims.
+  const exit=()=>{if(still)return;const x=cl((scrollY+hdr-(hero.offsetTop+hero.offsetHeight-H))/H);if(x===lastX)return;lastX=x;
+    scene.style.transform=x>0?'translate3d(0,'+(x*H*.4).toFixed(1)+'px,0) scale('+(1-.06*x).toFixed(4)+')':'';
+    scene.style.opacity=x>0?(1-.75*x).toFixed(3):''};
   toward=follow(render);
-  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;toward(target())})}},{passive:true});
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;toward(target());exit()})}},{passive:true});
   addEventListener('resize',size);size();
   // Coming to rest with the pad nearly revealed: glide on to the fully revealed state
   magnets.push(()=>{const p=target();return p>=.86&&p<1?hero.offsetTop-hdr+total():null});
