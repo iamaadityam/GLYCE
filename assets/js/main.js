@@ -95,25 +95,34 @@ $('order').addEventListener('submit',e=>{e.preventDefault();
 $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#cfcfcf':'#ff8a8a';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
 // Exploded layers open as the diagram comes into view
 new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('open',e.isIntersecting)),{threshold:.35}).observe($('explode'));
-// Hero reveal, driven by scroll. The light stays put; the pad rises into it, then turns and tilts back to show itself whole.
+// Hero reveal, driven by scroll. The pad starts edge-on as a line of light, swings open toward you,
+// a scan line develops the print across the glass, then it settles face-up with the title below.
 (()=>{
-  const hero=$('top'),scene=$('scene'),pad=$('pad');if(!hero)return;
+  const hero=$('top'),scene=$('scene'),pad=$('pad'),num=$('meterN');if(!hero)return;
   const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
-  let W=0,H=0,mobile=false,sA=0,queued=false;
-  const size=()=>{const hd=document.querySelector('.top');hero.style.setProperty('--hdr',(hd?hd.offsetHeight:0)+'px');W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;sA=mobile?Math.max(W*1.4,480):Math.max(H*1.08,680);hero.style.setProperty('--s0',sA+'px');draw()};
+  let W=0,H=0,mobile=false,pw=0,queued=false,hdr=0;
+  const size=()=>{const hd=document.querySelector('.top');hdr=hd?hd.offsetHeight:0;hero.style.setProperty('--hdr',hdr+'px');
+    W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');draw()};
+  const set=(k,v)=>hero.style.setProperty(k,v);
   const draw=()=>{queued=false;
-    const hdr=parseFloat(hero.style.getPropertyValue('--hdr'))||0,total=hero.offsetHeight-H,p=still||total<=0?1:cl((scrollY+hdr-hero.offsetTop)/total);
-    const a=ease(cl(p/.32)),b=ease(cl((p-.38)/.42)),c=ease(cl((p-.8)/.16));
-    const sunY=H*(mobile?.28:.3),sB=mobile?W*.82:Math.min(W*.46,H*.62);
-    const apex=mix(H+60,sunY+H*.035,a),cyA=apex+.7071*sA,cyB=H*(mobile?.47:.57);
-    const cy=mix(cyA,cyB,b),sc=mix(1,sB/sA,b),rz=45*(1-b),rx=52*b;
-    pad.style.transform='translate('+(W/2)+'px,'+cy+'px) translate(-50%,-50%) perspective(1800px) rotateX('+rx.toFixed(2)+'deg) rotate('+rz.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
-    pad.style.setProperty('--lx',(50*b).toFixed(2)+'%');
-    hero.style.setProperty('--sunY',sunY+'px');
-    hero.style.setProperty('--glow',(a*(.6+.4*(1-b))).toFixed(3));
-    hero.style.setProperty('--cp',c.toFixed(3));
-    hero.style.setProperty('--cue',(1-cl(p*8)).toFixed(3));
-    hero.toggleAttribute('data-ready',c>.5);
+    const total=hero.offsetHeight-H,p=still||total<=0?1:cl((scrollY+hdr-hero.offsetTop)/total);
+    const a=ease(cl(p/.14)),b=ease(cl((p-.1)/.3)),s=cl((p-.2)/.46),c=ease(cl((p-.52)/.3)),d=ease(cl((p-.84)/.14));
+    const cyMid=H*.5,cyEnd=H*(mobile?.36:.39);
+    const rx=mix(mix(89.5,58,b),12,c),rz=mix(-28*b,0,c),sc=mix(mix(1.12,1.06,b),mobile?1:.76,c),cy=mix(cyMid,cyEnd,c);
+    pad.style.transform='translate('+(W/2)+'px,'+cy.toFixed(1)+'px) translate(-50%,-50%) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
+    set('--hy',cy.toFixed(1)+'px');
+    set('--ew',(pw*1.12*a).toFixed(1)+'px');
+    set('--eo',(a*(1-cl(b*2.2))).toFixed(3));
+    set('--eg',(a*(1-c*.7)).toFixed(3));
+    set('--ho',(.35*a+.65*c).toFixed(3));
+    pad.style.setProperty('--scan',(ease(s)*107).toFixed(2)+'%');
+    pad.style.setProperty('--so',(s>0&&s<1?Math.min(1,s*8,(1-s)*8):0).toFixed(3));
+    pad.style.setProperty('--gx',mix(120,-20,cl((p-.6)/.3)).toFixed(1)+'%');
+    set('--mp',p.toFixed(4));set('--mo',(1-d).toFixed(3));
+    if(num)num.textContent=String(Math.round(p*100)).padStart(3,'0');
+    set('--cp',d.toFixed(3));
+    set('--cue',(1-cl(p*10)).toFixed(3));
+    hero.toggleAttribute('data-ready',d>.5);
   };
   addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(draw)}},{passive:true});
   addEventListener('resize',size);size();

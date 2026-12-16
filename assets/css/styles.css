@@ -60,22 +60,29 @@ header{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-fil
 .msoc{display:flex;flex-wrap:wrap;gap:12px 28px;font:400 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--g);opacity:0;transition:opacity .4s}
 .menu.open .msoc{opacity:1;transition-delay:.8s}
 
-/* Hero: a fixed white light; scrolling lifts the glass pad into it, then turns and tilts it to the same angle as the exploded layers below */
-.hero{position:relative;height:340svh;background:#000}
-.scene{position:sticky;top:var(--hdr,0px);height:calc(100svh - var(--hdr,0px));overflow:clip;isolation:isolate}
-.sun{position:absolute;left:50%;top:var(--sunY,30%);z-index:0}
-.sun::before{content:"";position:absolute;width:min(120vw,1400px);height:min(84vw,940px);transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,255,255,.2),rgba(220,222,226,.09) 34%,rgba(160,162,168,.03) 64%,transparent)}
-.sun i{position:absolute;width:clamp(80px,9vw,130px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.9) 20%,rgba(235,238,245,.35) 46%,transparent 70%);filter:blur(4px)}
-.pad{--lx:0%;--ly:0%;position:absolute;left:0;top:0;width:var(--s0,900px);aspect-ratio:1;z-index:1;border-radius:3%;padding:3px;transform-origin:50% 50%;will-change:transform;
-  background:radial-gradient(circle at var(--lx) var(--ly),#fff 0,rgba(255,255,255,.95) 2%,rgba(255,255,255,.6) 6%,rgba(255,255,255,.34) 14%,rgba(255,255,255,.2) 30%,rgba(255,255,255,.14) 60%,rgba(255,255,255,.1) 90%)}
-.pad::before{content:"";position:absolute;inset:-6px;border-radius:inherit;z-index:-1;opacity:var(--glow,0);background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,255,255,.95) 0,rgba(235,240,255,.5) 4%,rgba(200,205,215,.16) 11%,transparent 22%);filter:blur(16px)}
-.pad .glass{position:relative;width:100%;height:100%;border-radius:2.7%;overflow:hidden;background:#050505}
-.pad img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.035);filter:grayscale(1) brightness(.82) contrast(1.25)}
-.pad .glass::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,255,255,.22) 0,rgba(255,255,255,.06) 18%,transparent 36%),var(--sheen);mix-blend-mode:screen}
-.pad .glass::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);background:radial-gradient(circle at var(--lx) var(--ly),transparent 26%,rgba(0,0,0,.3) 55%,rgba(0,0,0,.65) 85%)}
+/* Hero: the pad starts edge-on, a single line of light. Scrolling swings it open toward you while a scan line develops the print across the glass. */
+.hero{position:relative;height:420svh;background:#000}
+.scene{position:sticky;top:var(--hdr,0px);height:calc(100svh - var(--hdr,0px));overflow:clip;isolation:isolate;perspective:1600px}
+.halo{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:var(--ho,0);background:radial-gradient(ellipse min(60vw,900px) min(46vh,420px) at 50% var(--hy,50%),rgba(255,255,255,.11),rgba(255,255,255,.03) 50%,transparent 75%)}
+.edge{position:absolute;z-index:2;left:50%;top:var(--hy,50%);height:2px;width:var(--ew,0px);transform:translate(-50%,-50%);opacity:var(--eo,0);border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 12%,#fff 50%,rgba(255,255,255,.9) 88%,transparent);box-shadow:0 0 14px 2px rgba(255,255,255,.55),0 0 60px 8px rgba(255,255,255,.18)}
+.pad{position:absolute;left:0;top:0;z-index:1;width:var(--pw,600px);aspect-ratio:9/8;border-radius:2.4%;padding:2px;transform-origin:50% 50%;will-change:transform;
+  background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.22) 30%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.4));box-shadow:0 0 calc(var(--eg,0) * 40px) rgba(255,255,255,calc(var(--eg,0) * .25)),0 60px 120px rgba(0,0,0,.8)}
+.pad .glass{position:relative;width:100%;height:100%;border-radius:2.2%;overflow:hidden;background:#030303}
+.pad img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15) brightness(.9)}
+.pad i{position:absolute;inset:0;pointer-events:none}
+.veil{background:var(--sheen),#040404;-webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--scan,0%) - 7%),#000 var(--scan,0%));mask-image:linear-gradient(to bottom,transparent calc(var(--scan,0%) - 7%),#000 var(--scan,0%))}
+.pad i.scan{inset:auto 0;top:var(--scan,0%);height:2px;margin-top:-1px;background:#fff;opacity:var(--so,0);box-shadow:0 0 16px 3px rgba(255,255,255,.7),0 0 60px 12px rgba(255,255,255,.22)}
+.glint{background:linear-gradient(108deg,transparent 38%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.26) 49%,rgba(255,255,255,.06) 53%,transparent 60%) var(--gx,120%) 0/300% 100% no-repeat;mix-blend-mode:screen}
+.pad .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);pointer-events:none}
+.meter{position:absolute;z-index:3;right:max(5vw,16px);top:50%;transform:translateY(-50%);display:grid;justify-items:end;gap:12px;font:400 10px var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--g);opacity:var(--mo,1)}
+.meter i{position:relative;width:1px;height:clamp(90px,16vh,160px);background:var(--hair2)}
+.meter i::after{content:"";position:absolute;inset:0;background:var(--wh);transform:scaleY(var(--mp,0));transform-origin:top}
+.meter b{font:300 22px var(--display);letter-spacing:.08em;color:var(--wh)}
+@media(max-width:760px){.meter{display:none}}
 .cue{position:absolute;z-index:3;left:50%;bottom:clamp(24px,4vw,40px);margin:0;transform:translateX(-50%);display:grid;justify-items:center;gap:10px;font:400 11px var(--display);letter-spacing:.34em;text-transform:uppercase;color:var(--g);opacity:var(--cue,1)}
 .cue::after{content:"";width:1px;height:36px;background:linear-gradient(var(--g),transparent)}
-.scene::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--cp,0);background:linear-gradient(to top,#000 0%,rgba(0,0,0,.8) 20%,rgba(0,0,0,.2) 42%,transparent 55%)}
+.scene::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--cp,0);background:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 18%,transparent 40%)}
 @media (prefers-reduced-motion:reduce){.hero{height:100svh}}
 .hud{position:absolute;z-index:2;font:400 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--g);display:grid;gap:4px}
 .hud b{color:var(--wh);font-weight:400}
