@@ -255,12 +255,14 @@ const HERO_HOLD=.6;
 (()=>{
   const hero=$('top'),scene=$('scene'),pad=$('pad'),num=$('meterN');if(!hero)return;
   const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
-  let W=0,H=0,mobile=false,pw=0,hdr=0,lastP=-1,queued=false,toward=null,lastX=-1,scEnd=.76,cyEnd=0;
+  let W=0,H=0,mobile=false,pw=0,hdr=0,lastP=-1,queued=false,toward=null,lastX=-1,scEnd=.76,cyEnd=0,rxEnd=12;
   const size=()=>{const hd=document.querySelector('.top');hdr=hd?hd.offsetHeight:0;hero.style.setProperty('--hdr',hdr+'px');
     W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');
-    // Finished size: on desktop the pad grows to fill the space between the top of the scene and the title (never past full size)
-    if(mobile){scEnd=1;cyEnd=H*.36}else{const copy=scene.querySelector('.copy'),top=H*.05,bottom=(copy?copy.offsetTop:H*.7)-28,room=bottom-top;
-      scEnd=Math.min(1,room/(pw*8/9));cyEnd=top+room/2}
+    // Finished pose on desktop: the pad is the focus. It ends large and tilted back a little, like a pad on a desk seen at
+    // an angle, its top just under the header and its lower part running off the bottom of the screen behind the headline
+    // (the scene's bottom fade darkens it there so the title stays readable). Phones keep the whole pad in view.
+    if(mobile){scEnd=1;cyEnd=H*.36;rxEnd=12}else{rxEnd=26;const wide=Math.min(W*.66,H*1.5);
+      scEnd=Math.min(2.2,wide/pw);const seen=pw*8/9*scEnd*Math.cos(rxEnd*Math.PI/180);cyEnd=H*.05+seen/2}
     lastP=-1;render(toward&&toward.cur()!=null?toward.cur():target());if(toward)toward(target());exit()};
   const total=()=>hero.offsetHeight-H-H*HERO_HOLD;
   const target=()=>{const t=total();return still||t<=0?1:cl((scrollY+hdr-hero.offsetTop)/t)};
@@ -268,7 +270,7 @@ const HERO_HOLD=.6;
   const render=p=>{if(p===lastP)return;lastP=p;
     const a=ease(cl(p/.14)),b=ease(cl((p-.1)/.3)),s=cl((p-.2)/.46),c=ease(cl((p-.52)/.3)),d=ease(cl((p-.84)/.14));
     const cyMid=H*.5;
-    const rx=mix(mix(89.5,58,b),12,c),rz=mix(-28*b,0,c),sc=mix(mix(1.12,1.06,b),scEnd,c),cy=mix(cyMid,cyEnd,c);
+    const rx=mix(mix(89.5,58,b),rxEnd,c),rz=mix(-28*b,0,c),sc=mix(mix(1.12,1.06,b),scEnd,c),cy=mix(cyMid,cyEnd,c);
     pad.style.transform='translate('+(W/2)+'px,'+cy.toFixed(1)+'px) translate(-50%,-50%) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
     set('--hdy',(cy-H/2).toFixed(1)+'px');
     set('--ea',a.toFixed(4));
@@ -283,6 +285,8 @@ const HERO_HOLD=.6;
     set('--cp',d.toFixed(3));
     set('--cue',(1-cl(p*10)).toFixed(3));
     hero.toggleAttribute('data-ready',d>.5);
+    // Once it has settled, let the browser redraw the pad crisply at its finished (larger) size
+    pad.style.willChange=p>=1?'auto':'';
   };
   // Exit: once the pin releases, the scene trails the page (moves up at 60% speed), eases back a touch and dims.
   const exit=()=>{if(still)return;const x=cl((scrollY+hdr-(hero.offsetTop+hero.offsetHeight-H))/H);if(x===lastX)return;lastX=x;
