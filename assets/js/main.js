@@ -3,6 +3,22 @@ const $=id=>document.getElementById(id);
 const msgs=['GLYCE EDGE 2.0 IS HERE','LIQUID NOIR','GLASS, UV-PRINTED','CASH ON DELIVERY ACROSS INDIA','MADE IN INDIA'];
 const t=msgs.map(m=>'<span>'+m+'</span><span>↓</span>').join('');$('tick').innerHTML=t;$('tick2').innerHTML=t;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// A refresh always starts at the very top, so the hero reveal plays from the beginning. The browser's own scroll restore is
+// turned off; coming back to the page with the Back button still returns you to where you were.
+(()=>{const K='glyce.scroll',html=document.documentElement;
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  addEventListener('pagehide',()=>{try{sessionStorage.setItem(K,JSON.stringify({u:location.pathname,y:scrollY}))}catch(e){}});
+  const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],type=nav&&nav.type;
+  let y=null;
+  if(type==='reload'){y=0;if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+  else if(type==='back_forward'){try{const s=JSON.parse(sessionStorage.getItem(K));if(s&&s.u===location.pathname)y=s.y}catch(e){}}
+  if(y==null)return;
+  let moved=false;const stop=()=>{moved=true};
+  addEventListener('wheel',stop,{passive:true,once:true});addEventListener('touchstart',stop,{passive:true,once:true});addEventListener('keydown',stop,{once:true});
+  const put=()=>{if(moved)return;html.style.scrollBehavior='auto';scrollTo(0,y);html.style.scrollBehavior=''};
+  put();requestAnimationFrame(put);
+  addEventListener('load',()=>{put();setTimeout(put,150)},{once:true});
+})();
 // Phones and low-power machines get lighter effects: fewer transition tiles, no live blurs.
 const lite=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
 if(lite)document.documentElement.classList.add('lite');
@@ -11,9 +27,34 @@ const tileCols=()=>innerWidth<700||lite?10:15;
 // After the anatomy reveal finishes, it holds still for this fraction of a screen: long enough to take in, short enough not to drag.
 // Keep in step with the extra 40svh on .xtrack in styles.css.
 const HOLD=.4;
-// Scroll-driven reveals ease toward where the scroll says they should be instead of jumping there, so wheel notches
-// and trackpad flicks turn into one continuous glide. Frame-rate independent; idles when caught up.
-const follow=(render,rate=.1)=>{let cur=null,target=0,raf=0,last=0;
+// Smooth scrolling for mouse wheels and trackpads: each wheel step moves a target and the page eases toward it every frame,
+// so notches and flicks become one continuous glide. Touch screens keep their own native momentum; reduced motion keeps
+// plain scrolling. Anything else that moves the page (scrollbar drag, keys, links, find-in-page) takes over at once.
+// glide(y) moves the page there through the same easing. Frame-rate independent, and idle when at rest.
+const SMOOTH=!still&&matchMedia('(pointer:fine)').matches;
+const glide=(()=>{const html=document.documentElement;let target=scrollY,cur=scrollY,raf=0,last=0;
+  const max=()=>html.scrollHeight-innerHeight,clamp=v=>Math.max(0,Math.min(max(),v));
+  const jump=y=>{html.style.scrollBehavior='auto';scrollTo(0,y);html.style.scrollBehavior=''};
+  const step=now=>{const dt=last?Math.min(64,now-last):16.7;last=now;
+    cur+=(target-cur)*(1-Math.pow(1-.085,dt/16.7));if(Math.abs(target-cur)<.4)cur=target;
+    jump(cur);if(cur!==target)raf=requestAnimationFrame(step);else{raf=0;last=0}};
+  const to=y=>{if(!raf)cur=scrollY;target=clamp(y);if(!raf)raf=requestAnimationFrame(step)};
+  if(!SMOOTH)return y=>scrollTo({top:y,behavior:'smooth'});
+  // Let a scrollable box under the pointer (the bag drawer, say) take the wheel while it still has room to scroll
+  const inner=(el,dy)=>{for(;el&&el!==document.body&&el!==html;el=el.parentElement){
+    if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)&&(dy>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0))return true}return false};
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.defaultPrevented||html.style.overflow==='hidden'||Math.abs(e.deltaX)>Math.abs(e.deltaY)||inner(e.target,e.deltaY))return;
+    e.preventDefault();const d=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?innerHeight:1);
+    to((raf?target:scrollY)+d)},{passive:false});
+  // Something else moved the page: stop easing and pick up from where it is now
+  addEventListener('scroll',()=>{if(raf&&Math.abs(scrollY-cur)>3){cancelAnimationFrame(raf);raf=0;last=0;cur=target=scrollY}},{passive:true});
+  addEventListener('resize',()=>{if(!raf)cur=target=scrollY});
+  return to})();
+// Scroll-driven reveals ease toward where the scroll says they should be instead of jumping there, so trackpad flicks and
+// touch scrolling turn into one continuous glide. With smooth wheel scrolling the page itself already glides, so they follow
+// it more tightly. Frame-rate independent; idles when caught up.
+const follow=(render,rate=SMOOTH?.22:.1)=>{let cur=null,target=0,raf=0,last=0;
   const tick=now=>{const dt=last?Math.min(64,now-last):16.7;last=now;
     cur+=(target-cur)*(1-Math.pow(1-rate,dt/16.7));if(Math.abs(target-cur)<.0003)cur=target;
     render(cur);if(cur!==target)raf=requestAnimationFrame(tick);else{raf=0;last=0}};
@@ -28,7 +69,7 @@ const magnets=[];
   addEventListener('scroll',()=>{const y=scrollY;if(y!==lastY)dir=y>lastY?1:-1;lastY=y;clearTimeout(idle);idle=setTimeout(settle,160)},{passive:true});
   function settle(){
     if(still||dir<=0||touching||going||document.documentElement.style.overflow==='hidden'||document.querySelector('.sbar.drag'))return;
-    for(const m of magnets){const t=m();if(t!=null&&Math.abs(t-scrollY)>2){scrollTo({top:t,behavior:'smooth'});return}}
+    for(const m of magnets){const t=m();if(t!=null&&Math.abs(t-scrollY)>2){glide(t);return}}
   }
 })();
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -214,17 +255,20 @@ const HERO_HOLD=.6;
 (()=>{
   const hero=$('top'),scene=$('scene'),pad=$('pad'),num=$('meterN');if(!hero)return;
   const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
-  let W=0,H=0,mobile=false,pw=0,hdr=0,lastP=-1,queued=false,toward=null,lastX=-1;
+  let W=0,H=0,mobile=false,pw=0,hdr=0,lastP=-1,queued=false,toward=null,lastX=-1,scEnd=.76,cyEnd=0;
   const size=()=>{const hd=document.querySelector('.top');hdr=hd?hd.offsetHeight:0;hero.style.setProperty('--hdr',hdr+'px');
     W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');
+    // Finished size: on desktop the pad grows to fill the space between the top of the scene and the title (never past full size)
+    if(mobile){scEnd=1;cyEnd=H*.36}else{const copy=scene.querySelector('.copy'),top=H*.05,bottom=(copy?copy.offsetTop:H*.7)-28,room=bottom-top;
+      scEnd=Math.min(1,room/(pw*8/9));cyEnd=top+room/2}
     lastP=-1;render(toward&&toward.cur()!=null?toward.cur():target());if(toward)toward(target());exit()};
   const total=()=>hero.offsetHeight-H-H*HERO_HOLD;
   const target=()=>{const t=total();return still||t<=0?1:cl((scrollY+hdr-hero.offsetTop)/t)};
   const set=(k,v)=>hero.style.setProperty(k,v);
   const render=p=>{if(p===lastP)return;lastP=p;
     const a=ease(cl(p/.14)),b=ease(cl((p-.1)/.3)),s=cl((p-.2)/.46),c=ease(cl((p-.52)/.3)),d=ease(cl((p-.84)/.14));
-    const cyMid=H*.5,cyEnd=H*(mobile?.36:.39);
-    const rx=mix(mix(89.5,58,b),12,c),rz=mix(-28*b,0,c),sc=mix(mix(1.12,1.06,b),mobile?1:.76,c),cy=mix(cyMid,cyEnd,c);
+    const cyMid=H*.5;
+    const rx=mix(mix(89.5,58,b),12,c),rz=mix(-28*b,0,c),sc=mix(mix(1.12,1.06,b),scEnd,c),cy=mix(cyMid,cyEnd,c);
     pad.style.transform='translate('+(W/2)+'px,'+cy.toFixed(1)+'px) translate(-50%,-50%) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
     set('--hdy',(cy-H/2).toFixed(1)+'px');
     set('--ea',a.toFixed(4));
