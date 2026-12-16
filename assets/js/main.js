@@ -1,10 +1,7 @@
 {
-const PRICE=1500;let q=1,bag=0;
 const $=id=>document.getElementById(id);
-const inr=n=>'₹'+n.toLocaleString('en-IN');
-const msgs=['GLYCE EDGE 2.0 IS HERE','LIQUID NOIR','TEMPERED GLASS, UV-PRINTED','CASH ON DELIVERY ACROSS INDIA','MADE IN INDIA'];
+const msgs=['GLYCE EDGE 2.0 IS HERE','LIQUID NOIR','GLASS, UV-PRINTED','CASH ON DELIVERY ACROSS INDIA','MADE IN INDIA'];
 const t=msgs.map(m=>'<span>'+m+'</span><span>↓</span>').join('');$('tick').innerHTML=t;$('tick2').innerHTML=t;
-const drawer=$('drawer'),scrim=$('scrim');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // Glass tile transition: frosted tiles fade in (or out) column by column in random order.
@@ -60,16 +57,7 @@ document.querySelectorAll('.ml a').forEach(a=>{
 });
 const prog=$('progress');let tk=0;
 addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(m>0?scrollY/m:0)+')'})},{passive:true});
-function render(){$('q').textContent=q;$('total').textContent=inr(PRICE*q);const p=document.querySelector('input[name=pay]:checked').value;$('placeBtn').textContent=p==='Cash on delivery'?'Place order':'Pay '+inr(PRICE*q);$('bagCount').textContent=bag}
-function open(){drawer.hidden=false;scrim.hidden=false;$('checkout').hidden=false;$('done').hidden=true;$('dTitle').textContent='Your bag';render();$('close').focus()}
-function close(){drawer.hidden=true;scrim.hidden=true}
-document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{if(!bag)bag=q;open()}));
-$('cartBtn').addEventListener('click',open);
-$('close').addEventListener('click',close);scrim.addEventListener('click',close);$('doneClose').addEventListener('click',close);
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!drawer.hidden)close();else if(menu.classList.contains('open'))setMenu(false)});
-$('minus').addEventListener('click',()=>{q=Math.max(1,q-1);bag=q;render()});
-$('plus').addEventListener('click',()=>{q=Math.min(10,q+1);bag=q;render()});
-document.querySelectorAll('input[name=pay]').forEach(r=>r.addEventListener('change',render));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open'))setMenu(false)});
 let swapping=false;
 document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click',async()=>{
   if(swapping||b.getAttribute('aria-pressed')==='true')return;swapping=true;
@@ -80,21 +68,26 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
   await pixels(g,12,'out');swapping=false;
 }));
 document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.closest('.ml'))return;a.addEventListener('click',e=>{const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();go(h)})});
-$('order').addEventListener('submit',e=>{e.preventDefault();
-  const v=id=>$(id).value.trim();let msg='';
-  if(!v('fName'))msg='Enter your name.';
-  else if(!/^[6-9]\d{9}$/.test(v('fPhone').replace(/\D/g,'').slice(-10)))msg='Enter a valid 10-digit mobile number.';
-  else if(!v('fAddr')||!v('fCity'))msg='Enter your full address and city.';
-  else if(!/^\d{6}$/.test(v('fPin')))msg='Enter a 6-digit PIN code.';
-  $('oErr').textContent=msg;$('oErr').hidden=!msg;if(msg)return;
-  const p=document.querySelector('input[name=pay]:checked').value;
-  $('checkout').hidden=true;$('done').hidden=false;$('dTitle').textContent='Thank you';
-  $('doneMsg').textContent=q+' × Glyce Edge 2.0 in Liquid Noir, '+inr(PRICE*q)+', paid by '+p.toLowerCase()+'. This is a preview, so no order was sent.';
-  bag=0;q=1;$('bagCount').textContent=0;
-});
 $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#cfcfcf':'#ff8a8a';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
-// Exploded layers open as the diagram comes into view
-new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('open',e.isIntersecting)),{threshold:.35}).observe($('explode'));
+// Anatomy: the layers open with scroll. On desktop they pin mid-screen through a tall track; on phones they open as the stack crosses the screen.
+(()=>{
+  const track=$('xtrack'),ex=$('explode');if(!track||!ex)return;
+  const stack=ex.querySelector('.stack'),lis=[...ex.querySelectorAll('.callouts li')];
+  const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v);let queued=false;
+  const draw=()=>{queued=false;
+    const vh=innerHeight,hd=document.querySelector('.top'),hdr=hd?hd.offsetHeight:0,r=track.getBoundingClientRect(),eh=ex.offsetHeight;
+    let e;
+    if(still)e=1;
+    else if(r.height>eh+40){const mid=hdr+(vh-hdr)/2;ex.style.setProperty('--xt',Math.round(mid-eh/2)+'px');e=cl((mid-(r.top+eh/2))/(r.height-eh))}
+    else{const s=stack.getBoundingClientRect();e=cl((vh*.85-s.top)/(vh*.55))}
+    e=ease(e);
+    ex.style.setProperty('--e',e.toFixed(4));
+    ex.style.setProperty('--zm',Math.min(150,Math.max(70,innerWidth*.14))+'px');
+    lis.forEach((li,i)=>li.style.setProperty('--k',ease(cl((e-(.12+i*.26))/.22)).toFixed(3)));
+  };
+  const q=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
+  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);draw();
+})();
 // Hero reveal, driven by scroll. The pad starts edge-on as a line of light, swings open toward you,
 // a scan line develops the print across the glass, then it settles face-up with the title below.
 (()=>{
@@ -127,5 +120,4 @@ new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('open',e.is
   addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(draw)}},{passive:true});
   addEventListener('resize',size);size();
 })();
-render();
 }

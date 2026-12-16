@@ -1,6 +1,6 @@
 # GLYCE
 
-Storefront for GLYCE tempered glass mousepads. A plain static site: no build step, no dependencies.
+Storefront for GLYCE glass mousepads. A plain static site: no build step, no dependencies.
 
 ## Structure
 
@@ -12,8 +12,11 @@ robots.txt
 .nojekyll             Tells GitHub Pages to serve files as-is
 assets/
   css/styles.css      All styles
-  js/main.js          Menu, transitions, gallery, bag and checkout preview
+  js/main.js          Page effects: menu, transitions, gallery, scroll animations
+  js/checkout.js      Bag and checkout drawer (UI only)
+  js/store/           Config, catalog, cart, API client and payment providers
   images/             Product photos
+docs/PAYMENTS.md      How to turn on Razorpay
 ```
 
 ## Run locally
@@ -34,4 +37,6 @@ The site root is the repository root, so any static host works with no configura
 
 ## Notes
 
-Checkout is a preview: the order form validates input but sends nothing and takes no payment.
+Checkout runs in preview mode: it validates the form and shows a confirmation, but sends nothing and takes no payment. The payment code is split out so Razorpay can be switched on with a small backend and a config change; see [docs/PAYMENTS.md](docs/PAYMENTS.md).
+
+The scripts are ES modules, so open the site through a local server (above), not by double-clicking `index.html`.

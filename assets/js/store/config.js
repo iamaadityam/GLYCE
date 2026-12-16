@@ -1,0 +1,33 @@
+// Store settings. This is the one file to edit when payments go live: see docs/PAYMENTS.md.
+// Everything here is public (it ships to the browser). Never put a secret key in this folder.
+
+export const STORE = {
+  name: 'GLYCE',
+  currency: 'INR',
+  locale: 'en-IN',
+  maxQty: 10,
+
+  payments: {
+    // 'preview': nothing is charged and no order is sent. The checkout only shows what would happen.
+    // 'razorpay': UPI and cards go through Razorpay Checkout; orders are created and verified by your server.
+    provider: 'preview',
+
+    // Which payment methods the checkout offers, in order. Ids match the radio values in index.html.
+    methods: ['upi', 'card', 'cod'],
+
+    razorpay: {
+      keyId: '',                 // Public key id from the Razorpay dashboard: rzp_test_... while testing, rzp_live_... when live.
+      checkoutScript: 'https://checkout.razorpay.com/v1/checkout.js',
+      themeColor: '#000000',
+    },
+  },
+
+  // Your backend. Razorpay needs a server: it creates the order with your secret key and checks the
+  // payment signature. Use '/api' if the API is on the same domain, or a full URL such as 'https://api.glyce.in'.
+  api: {
+    base: '/api',
+    createOrder: '/orders',          // POST: price the cart and create a Razorpay order
+    verifyPayment: '/payments/verify', // POST: check the Razorpay signature and mark the order paid
+    placeCodOrder: '/orders/cod',    // POST: record a cash on delivery order
+  },
+};
