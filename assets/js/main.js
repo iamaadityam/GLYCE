@@ -6,29 +6,62 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Phones and low-power machines get lighter effects: fewer transition tiles, no live blurs.
 const lite=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
 if(lite)document.documentElement.classList.add('lite');
-// The page transition uses the menu's five columns, so its tiles are the same width as the menu's panes.
-const COLS=5;
+// The page transition's tile columns: a multiple of the menu's five panes, so every pane edge is also a tile edge.
+const tileCols=()=>innerWidth<700||lite?10:15;
 // After the hero and anatomy reveals finish, they hold still for this fraction of a screen: long enough to take in, short enough not to drag.
 // Keep in step with the extra 40svh on .hero and .xtrack in styles.css.
 const HOLD=.4;
+// Scroll-driven reveals ease toward where the scroll says they should be instead of jumping there, so wheel notches
+// and trackpad flicks turn into one continuous glide. Frame-rate independent; idles when caught up.
+const follow=(render,rate=.1)=>{let cur=null,target=0,raf=0,last=0;
+  const tick=now=>{const dt=last?Math.min(64,now-last):16.7;last=now;
+    cur+=(target-cur)*(1-Math.pow(1-rate,dt/16.7));if(Math.abs(target-cur)<.0003)cur=target;
+    render(cur);if(cur!==target)raf=requestAnimationFrame(tick);else{raf=0;last=0}};
+  const to=v=>{target=v;if(cur===null||still){cur=v;render(v);return}if(!raf)raf=requestAnimationFrame(tick)};
+  to.cur=()=>cur;return to};
+// When scrolling comes to rest just short of a finished reveal (heading down), glide the rest of the way,
+// so the finished pad or the open layers settle fully on screen. Never while dragging, touching, jumping or in the menu.
+const magnets=[];
+(()=>{let idle=0,lastY=scrollY,dir=0,touching=false;
+  addEventListener('touchstart',()=>touching=true,{passive:true});
+  ['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{touching=false;clearTimeout(idle);idle=setTimeout(settle,160)},{passive:true}));
+  addEventListener('scroll',()=>{const y=scrollY;if(y!==lastY)dir=y>lastY?1:-1;lastY=y;clearTimeout(idle);idle=setTimeout(settle,160)},{passive:true});
+  function settle(){
+    if(still||dir<=0||touching||going||document.documentElement.style.overflow==='hidden'||document.querySelector('.sbar.drag'))return;
+    for(const m of magnets){const t=m();if(t!=null&&Math.abs(t-scrollY)>2){scrollTo({top:t,behavior:'smooth'});return}}
+  }
+})();
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // Glass tile transition: frosted tiles fade in (or out) column by column in random order.
 // Each tile is a pane of the Liquid Noir glass: together they rebuild the print and one continuous sheen.
 const FADE=180;
-function pixels(host,cols,mode){return new Promise(res=>{
+// The page transition keeps time with the menu's stairs (styles.css: five columns, .5s each, cubic-bezier(.76,0,.24,1),
+// 55ms apart). Covering, tiles fill column by column from the right, each column top to bottom, like the stairs opening;
+// clearing, they leave from the left, top first, like the stairs closing. A little jitter keeps it reading as pixels.
+const STAIR={dur:500,gap:55,jit:40};
+const bez=(p1x,p1y,p2x,p2y)=>{const c=(a,b,t)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t;
+  // time (0..1) at which the eased progress reaches f
+  return f=>{let lo=0,hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;c(p1y,p2y,m)<f?lo=m:hi=m}return c(p1x,p2x,(lo+hi)/2)}};
+const stairAt=bez(.76,0,.24,1);
+const stairDelay=(x,y,cols,rows,mode)=>{const band=Math.min(4,Math.floor(x*5/cols)),order=mode==='in'?4-band:band;
+  // started half a fade early, so each tile is fully in as the stair edge would pass it
+  return order*STAIR.gap+stairAt((y+.5)/rows)*STAIR.dur-FADE/2+(Math.random()-.5)*STAIR.jit};
+// sync: time the tiles to the menu stairs (page transition); otherwise a quick random fill (gallery image swap)
+function pixels(host,cols,mode,sync){return new Promise(res=>{
   let tiles=host._tiles;
   if(mode==='in'){
     host.textContent='';
     const w=host.clientWidth,h=host.clientHeight,S=Math.max(w,h),s=w/cols,rows=Math.ceil(h/s),step=Math.min(30,420/rows),frag=document.createDocumentFragment();
-    tiles=[];
+    tiles=[];host._grid=[cols,rows];
     for(let x=0;x<cols;x++)shuffle([...Array(rows).keys()]).forEach((y,i)=>{
       const d=document.createElement('i');
       d.style.cssText='left:'+(x*s)+'px;top:'+(y*s)+'px;width:'+(s+.5)+'px;height:'+(s+.5)+'px;--ws:'+w+'px '+h+'px;--bx:'+(-x*s)+'px;--by:'+(-y*s)+'px;--is:'+S+'px;--ix:'+(-x*s+(w-S)/2)+'px;--iy:'+(-y*s+(h-S)/2)+'px';
-      frag.append(d);tiles.push([d,i*step]);
+      frag.append(d);tiles.push([d,i*step,x,y]);
     });
     host.append(frag);host._tiles=tiles;
   }
   if(!tiles)return res();
+  if(sync){const [c,r]=host._grid;tiles.forEach(t=>t[1]=Math.max(0,stairDelay(t[2],t[3],c,r,mode)))}
   tiles.sort((a,b)=>a[1]-b[1]);
   const on=mode==='in',done=()=>{if(!on){host.textContent='';host._tiles=null}res()};
   if(still){tiles.forEach(([d])=>d.classList.toggle('on',on));return done()}
@@ -42,11 +75,11 @@ let going=false;
 async function go(hash){
   const t=document.querySelector(hash);if(!t||going)return;going=true;
   const pxc=$('pxc'),fromMenu=menu.classList.contains('open');pxc.style.pointerEvents='auto';
-  await pixels(pxc,COLS,'in');
+  await pixels(pxc,tileCols(),'in',true);
   if(fromMenu){menu.classList.add('instant');setMenu(false)}
   const html=document.documentElement;html.style.scrollBehavior='auto';t.scrollIntoView();html.style.scrollBehavior='';
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));menu.classList.remove('instant');
-  await pixels(pxc,COLS,'out');pxc.style.pointerEvents='none';going=false;
+  await pixels(pxc,tileCols(),'out',true);pxc.style.pointerEvents='none';going=false;
 }
 const links=[['Shop','#shop','Glass mousepads','GLASS MOUSEPADS'],['Edge 2.0','#product','Liquid Noir, ₹1,500','EDGE 2.0  ·  LIQUID NOIR'],['Why glass','#why','Glide that never wears in','SAME GLIDE EVERY DAY'],['FAQ','#faq','Care, payment, warranty','QUESTIONS ANSWERED'],['Contact','#contact','Instagram, email, WhatsApp','SAY HELLO']];
 const rep=s=>Array(4).fill('<span>'+s+'</span><img src="assets/images/top.jpg" alt="">').join('');
@@ -149,18 +182,25 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
 (()=>{
   const track=$('xtrack'),ex=$('explode');if(!track||!ex)return;
   const stack=ex.querySelector('.stack'),lis=[...ex.querySelectorAll('.callouts li')];
-  const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v);let queued=false;
-  const draw=()=>{queued=false;
-    const vh=innerHeight,hd=document.querySelector('.top'),hdr=hd?hd.offsetHeight:0,r=track.getBoundingClientRect(),eh=ex.offsetHeight;
-    let e;
-    if(still)e=1;
-    else if(r.height>eh+40){const mid=hdr+(vh-hdr)/2;ex.style.setProperty('--xt',Math.round(mid-eh/2)+'px');e=cl((mid-(r.top+eh/2))/(r.height-eh-vh*HOLD))}
-    else{const s=stack.getBoundingClientRect();e=cl((vh*.85-s.top)/(vh*.55))}
-    e=ease(e);
+  const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v);let queued=false,lastE=-1;
+  const render=f=>{const e=ease(f);if(e===lastE)return;lastE=e;
     ex.style.setProperty('--e',e.toFixed(4));
-    ex.style.setProperty('--zm',Math.min(150,Math.max(70,innerWidth*.14))+'px');
     lis.forEach((li,i)=>li.style.setProperty('--k',ease(cl((e-(.12+i*.26))/.22)).toFixed(3)));
   };
+  const toward=follow(render);
+  // Where the scroll would be with the layers just fully open (desktop pin only)
+  let openAt=null;
+  const draw=()=>{queued=false;
+    const vh=innerHeight,hd=document.querySelector('.top'),hdr=hd?hd.offsetHeight:0,r=track.getBoundingClientRect(),eh=ex.offsetHeight;
+    let e;openAt=null;
+    if(still)e=1;
+    else if(r.height>eh+40){const mid=hdr+(vh-hdr)/2,span=r.height-eh-vh*HOLD;ex.style.setProperty('--xt',Math.round(mid-eh/2)+'px');
+      e=cl((mid-(r.top+eh/2))/span);openAt=scrollY+r.top-(mid-eh/2-span);if(e<.72||e>=1)openAt=null}
+    else{const s=stack.getBoundingClientRect();e=cl((vh*.85-s.top)/(vh*.55))}
+    ex.style.setProperty('--zm',Math.min(150,Math.max(70,innerWidth*.14))+'px');
+    toward(e);
+  };
+  magnets.push(()=>{draw();return openAt});
   const q=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
   addEventListener('scroll',q,{passive:true});addEventListener('resize',q);draw();
 })();
@@ -169,14 +209,14 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
 (()=>{
   const hero=$('top'),scene=$('scene'),pad=$('pad'),num=$('meterN');if(!hero)return;
   const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
-  let W=0,H=0,mobile=false,pw=0,queued=false,hdr=0,lastP=-1;
+  let W=0,H=0,mobile=false,pw=0,queued=false,hdr=0,lastP=-1,toward=null;
   const size=()=>{const hd=document.querySelector('.top');hdr=hd?hd.offsetHeight:0;hero.style.setProperty('--hdr',hdr+'px');
-    W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');lastP=-1;draw()};
+    W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');lastP=-1;render(toward&&toward.cur()!=null?toward.cur():target());if(toward)toward(target())};
   const set=(k,v)=>hero.style.setProperty(k,v);
-  const draw=()=>{queued=false;
-    // The reveal finishes a little early; the rest is a short hold where the finished pad stays put.
-    const total=hero.offsetHeight-H-H*HOLD,p=still||total<=0?1:cl((scrollY+hdr-hero.offsetTop)/total);
-    if(p===lastP)return;lastP=p;
+  // The reveal finishes a little early; the rest is a short hold where the finished pad stays put.
+  const total=()=>hero.offsetHeight-H-H*HOLD;
+  const target=()=>{const t=total();return still||t<=0?1:cl((scrollY+hdr-hero.offsetTop)/t)};
+  const render=p=>{if(p===lastP)return;lastP=p;
     const a=ease(cl(p/.14)),b=ease(cl((p-.1)/.3)),s=cl((p-.2)/.46),c=ease(cl((p-.52)/.3)),d=ease(cl((p-.84)/.14));
     const cyMid=H*.5,cyEnd=H*(mobile?.36:.39);
     const rx=mix(mix(89.5,58,b),12,c),rz=mix(-28*b,0,c),sc=mix(mix(1.12,1.06,b),mobile?1:.76,c),cy=mix(cyMid,cyEnd,c);
@@ -195,7 +235,10 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
     set('--cue',(1-cl(p*10)).toFixed(3));
     hero.toggleAttribute('data-ready',d>.5);
   };
-  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(draw)}},{passive:true});
+  toward=follow(render);
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;toward(target())})}},{passive:true});
   addEventListener('resize',size);size();
+  // Coming to rest with the pad nearly revealed: glide on to the fully revealed state
+  magnets.push(()=>{const p=target();return p>=.86&&p<1?hero.offsetTop-hdr+total():null});
 })();
 }
