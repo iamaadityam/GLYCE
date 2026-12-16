@@ -8,17 +8,17 @@ const drawer=$('drawer'),scrim=$('scrim');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // Glass tile transition: frosted tiles fade in (or out) column by column in random order.
-// Together the tiles carry one continuous sheen, so the covered state reads as a sheet of glass.
+// Each tile is a pane of the Liquid Noir glass: together they rebuild the print and one continuous sheen.
 const FADE=180;
 function pixels(host,cols,mode){return new Promise(res=>{
   let tiles=host._tiles;
   if(mode==='in'){
     host.textContent='';
-    const w=host.clientWidth,h=host.clientHeight,s=w/cols,rows=Math.ceil(h/s),step=Math.min(30,420/rows),frag=document.createDocumentFragment();
+    const w=host.clientWidth,h=host.clientHeight,S=Math.max(w,h),s=w/cols,rows=Math.ceil(h/s),step=Math.min(30,420/rows),frag=document.createDocumentFragment();
     tiles=[];
     for(let x=0;x<cols;x++)shuffle([...Array(rows).keys()]).forEach((y,i)=>{
       const d=document.createElement('i');
-      d.style.cssText='left:'+(x*s)+'px;top:'+(y*s)+'px;width:'+(s+.5)+'px;height:'+(s+.5)+'px;background-size:'+w+'px '+h+'px;background-position:'+(-x*s)+'px '+(-y*s)+'px';
+      d.style.cssText='left:'+(x*s)+'px;top:'+(y*s)+'px;width:'+(s+.5)+'px;height:'+(s+.5)+'px;--ws:'+w+'px '+h+'px;--bx:'+(-x*s)+'px;--by:'+(-y*s)+'px;--is:'+S+'px;--ix:'+(-x*s+(w-S)/2)+'px;--iy:'+(-y*s+(h-S)/2)+'px';
       frag.append(d);tiles.push([d,i*step]);
     });
     host.append(frag);host._tiles=tiles;
@@ -95,5 +95,28 @@ $('order').addEventListener('submit',e=>{e.preventDefault();
 $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#1a1a1a':'#b00020';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
 // Exploded layers open as the diagram comes into view
 new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('open',e.isIntersecting)),{threshold:.35}).observe($('explode'));
+// Hero reveal, driven by scroll. The light stays put; the pad rises into it, then turns and tilts back to show itself whole.
+(()=>{
+  const hero=$('top'),scene=$('scene'),pad=$('pad');if(!hero)return;
+  const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
+  let W=0,H=0,mobile=false,sA=0,queued=false;
+  const size=()=>{const hd=document.querySelector('.top');hero.style.setProperty('--hdr',(hd?hd.offsetHeight:0)+'px');W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;sA=mobile?Math.max(W*1.4,480):Math.max(H*1.08,680);hero.style.setProperty('--s0',sA+'px');draw()};
+  const draw=()=>{queued=false;
+    const hdr=parseFloat(hero.style.getPropertyValue('--hdr'))||0,total=hero.offsetHeight-H,p=still||total<=0?1:cl((scrollY+hdr-hero.offsetTop)/total);
+    const a=ease(cl(p/.32)),b=ease(cl((p-.38)/.42)),c=ease(cl((p-.8)/.16));
+    const sunY=H*(mobile?.28:.3),sB=mobile?W*.82:Math.min(W*.46,H*.62);
+    const apex=mix(H+60,sunY+H*.035,a),cyA=apex+.7071*sA,cyB=H*(mobile?.47:.57);
+    const cy=mix(cyA,cyB,b),sc=mix(1,sB/sA,b),rz=45*(1-b),rx=52*b;
+    pad.style.transform='translate('+(W/2)+'px,'+cy+'px) translate(-50%,-50%) perspective(1800px) rotateX('+rx.toFixed(2)+'deg) rotate('+rz.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
+    pad.style.setProperty('--lx',(50*b).toFixed(2)+'%');
+    hero.style.setProperty('--sunY',sunY+'px');
+    hero.style.setProperty('--glow',(a*(.6+.4*(1-b))).toFixed(3));
+    hero.style.setProperty('--cp',c.toFixed(3));
+    hero.style.setProperty('--cue',(1-cl(p*8)).toFixed(3));
+    hero.toggleAttribute('data-ready',c>.5);
+  };
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(draw)}},{passive:true});
+  addEventListener('resize',size);size();
+})();
 render();
 }
