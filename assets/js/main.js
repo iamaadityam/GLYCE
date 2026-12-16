@@ -92,7 +92,7 @@ $('order').addEventListener('submit',e=>{e.preventDefault();
   $('doneMsg').textContent=q+' × Glyce Edge 2.0 in Liquid Noir, '+inr(PRICE*q)+', paid by '+p.toLowerCase()+'. This is a preview, so no order was sent.';
   bag=0;q=1;$('bagCount').textContent=0;
 });
-$('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#1a1a1a':'#b00020';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
+$('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#cfcfcf':'#ff8a8a';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
 // Exploded layers open as the diagram comes into view
 new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('open',e.isIntersecting)),{threshold:.35}).observe($('explode'));
 // Hero reveal, driven by scroll. The light stays put; the pad rises into it, then turns and tilts back to show itself whole.
