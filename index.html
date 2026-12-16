@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GLYCE glass mousepad store</title>
 <meta name="description" content="GLYCE makes premium tempered glass mousepads in India. Glyce Edge 2.0 in Liquid Noir: 450 × 400 mm, UV-printed, anti-slip base. ₹1,500 with cash on delivery.">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="GLYCE glass mousepads">
 <meta property="og:description" content="Glyce Edge 2.0 in Liquid Noir. Tempered glass, UV-printed, built for glide that never wears in.">
@@ -14,147 +14,219 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@200;300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 <script src="assets/js/main.js" defer></script>
 </head>
 <body>
 
-<div class="top">
-  <div class="ticker" aria-hidden="true"><div id="tick"></div><div id="tick2"></div></div>
-  <header><div class="hd">
-    <a class="logo" href="#top">GLYCE</a>
-    <button class="cart" id="cartBtn">Bag (<span id="bagCount">0</span>)</button>
-    <button class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg width="28" height="8" viewBox="0 0 28 8" aria-hidden="true"><path d="M0 1h28M8 7h20" stroke="currentColor" stroke-width="1.5"/></svg>Menu</button>
-  </div></header>
-  <div class="progress" id="progress"></div>
+<!-- Dotted line icons, reused across the page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-size" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32"/><path d="M12 28L28 12M18 12h10v10"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 40 40"><path d="M5 35L19 5M14 35L28 5M23 35L37 5"/></symbol>
+  <symbol id="i-print" viewBox="0 0 40 40"><path d="M8 20a12 12 0 1 0 24 0a8 8 0 1 0-16 0a4 4 0 1 0 8 0"/></symbol>
+  <symbol id="i-base" viewBox="0 0 40 40"><path d="M4 13l16-8 16 8-16 8zM4 21l16 8 16-8M4 29l16 8 16-8"/></symbol>
+  <symbol id="i-cloth" viewBox="0 0 40 40"><path d="M6 10h28v20H6zM6 17c6 4 10-4 14 0s8-4 14 0"/></symbol>
+</svg>
+
+<!-- Floating glass chrome -->
+<div class="chrome">
+  <div class="chip-row">
+    <div class="chip brand-chip">
+      <a class="brand" href="#top" aria-label="GLYCE, back to top"><span class="mark" aria-hidden="true">G</span><span class="wordmark">GLYCE</span></a>
+      <span class="cat">Glass mousepads</span>
+      <button class="burger" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
+  </div>
+  <div class="chip-row">
+    <a class="chip nav-chip" href="#specs">Specs</a>
+    <a class="chip nav-chip" href="#faq">Help</a>
+    <button class="chip bag-chip" id="cartBtn">Bag (<span id="bagCount">0</span>)</button>
+  </div>
 </div>
 
 <div class="menu" id="menu" aria-hidden="true">
   <div class="stairs"><i style="--o:4;--c:0"></i><i style="--o:3;--c:1"></i><i style="--o:2;--c:2"></i><i style="--o:1;--c:3"></i><i style="--o:0;--c:4"></i></div>
   <div class="mwrap">
-    <div class="mtop"><span class="logo">GLYCE</span><button class="mclose" id="mclose" aria-label="Close menu"><svg width="40" height="40" viewBox="0 0 68 68" aria-hidden="true"><path d="M1.5 1.5l65 65M66.5 1.5l-65 65" stroke="currentColor" stroke-width="3"/></svg></button></div>
+    <div class="mtop"><span class="logo">GLYCE</span><button class="mclose" id="mclose" aria-label="Close menu"><svg width="34" height="34" viewBox="0 0 68 68" aria-hidden="true"><path d="M1.5 1.5l65 65M66.5 1.5l-65 65" stroke="currentColor" stroke-width="2"/></svg></button></div>
     <nav class="mlinks" id="mlinks" aria-label="Main"></nav>
     <div class="msoc"><span>Instagram</span><span>Email</span><span>WhatsApp</span><span>Glass mousepads, made in India</span></div>
   </div>
 </div>
 
-<section class="hero band" id="top">
+<!-- Hero -->
+<section class="hero" id="top">
   <div class="stage"><div class="halo" aria-hidden="true"></div><div class="pad"><div class="glass"><img src="assets/images/top.jpg" alt="Corner of the Glyce Edge 2.0 glass mousepad in Liquid Noir, its edge lit gold against black" fetchpriority="high"></div></div></div>
-  <div class="hud tl" aria-hidden="true"><b>EDGE 2.0</b><span>LIQUID NOIR</span></div>
-  <div class="hud tr" aria-hidden="true"><b>450 × 400 MM</b><span>TEMPERED GLASS</span></div>
-  <div class="copy wrap">
-    <div>
-      <h1>Glyce Edge 2.0</h1>
-      <p>In Liquid Noir. Tempered glass, UV-printed, built for glide that never wears in.</p>
+  <p class="hero-cap"><span>Tempered glass</span><span>Glide that never wears in</span></p>
+  <div class="spec-card" id="heroCard">
+    <h1>Edge 2.0</h1>
+    <ul class="icons">
+      <li><span>45×40<br>cm</span><svg class="ic"><use href="#i-size"/></svg></li>
+      <li><span>Tempered<br>glass</span><svg class="ic"><use href="#i-glass"/></svg></li>
+      <li><span>UV<br>printed</span><svg class="ic"><use href="#i-print"/></svg></li>
+      <li><span>Foam<br>base</span><svg class="ic"><use href="#i-base"/></svg></li>
+    </ul>
+    <p class="desc">Liquid Noir. A heavy tempered glass sheet, UV-printed, on a full anti-slip base.</p>
+    <div class="opts">
+      <div class="opt"><span class="lbl">Colour</span><div class="seg"><button aria-pressed="true">Liquid Noir</button><span class="soon">More soon</span></div></div>
     </div>
-    <div class="buy"><span class="price">₹1,500</span><button class="btn" data-buy>Buy now</button></div>
+    <div class="act"><a class="more" href="#product">see more +</a><button class="add" data-buy><span>add</span><span>₹1,500</span></button></div>
   </div>
 </section>
 
-<section class="specbar" aria-label="Key specs"><div class="wrap">
-  <div><b>450 × 400</b><span>millimetres of glide</span></div>
-  <div><b>Tempered</b><span>glass surface</span></div>
-  <div><b>UV-printed</b><span>design that won't wear off</span></div>
-  <div><b>Full base</b><span>anti-slip foam backing</span></div>
-</div></section>
+<!-- Story -->
+<section class="story" id="story">
+  <div class="story-head">
+    <h2>Glass that stays fast</h2>
+    <p class="kicker">GLYCE Edge 2.0 · Liquid Noir</p>
+  </div>
+  <div class="planes" aria-hidden="true">
+    <div class="plane b"><img src="assets/images/base.jpg" alt=""></div>
+    <div class="plane a"><img src="assets/images/top.jpg" alt=""></div>
+  </div>
+  <h2 class="story-foot">Day one feels like day five hundred</h2>
+</section>
 
-<section class="band light" id="shop">
-  <div class="wrap">
-    <div class="sec-head"><h2>Glass mousepads</h2><p>Every design is printed on tempered glass and made in small batches.</p></div>
-    <div class="grid">
-      <a class="card" href="#product">
-        <div class="ph"><img src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir"><img src="assets/images/base.jpg" alt="" aria-hidden="true"><span class="tag">New</span></div>
-        <div class="meta"><div><h3>Edge 2.0</h3><p>Liquid Noir</p></div><span class="price">₹1,500</span></div>
-      </a>
-      <div class="card">
-        <div class="ph"><div class="ghost">NEXT DROP</div><span class="tag o">Coming soon</span></div>
-        <div class="meta"><div><h3>Edge 2.0</h3><p>New colourway</p></div></div>
-        <form class="notify" id="notify" novalidate>
-          <input id="nEmail" type="email" placeholder="Email address" aria-label="Email address for drop alerts" autocomplete="email">
-          <button class="btn" type="submit">Notify me</button>
-          <p class="msg" id="nMsg" hidden></p>
-        </form>
+<!-- Anatomy -->
+<section class="anatomy" id="specs">
+  <ul class="icons big">
+    <li><span>450×400<br>mm</span><svg class="ic"><use href="#i-size"/></svg></li>
+    <li><span>Tempered<br>glass</span><svg class="ic"><use href="#i-glass"/></svg></li>
+    <li><span>UV<br>printed</span><svg class="ic"><use href="#i-print"/></svg></li>
+    <li><span>Anti-slip<br>base</span><svg class="ic"><use href="#i-base"/></svg></li>
+    <li><span>Cloth<br>included</span><svg class="ic"><use href="#i-cloth"/></svg></li>
+  </ul>
+  <div class="explode" id="explode">
+    <div class="stack" aria-hidden="true">
+      <div class="layer l1"></div>
+      <div class="layer l2"><img src="assets/images/top.jpg" alt=""></div>
+      <div class="layer l3"><img src="assets/images/base.jpg" alt=""></div>
+    </div>
+    <ol class="callouts">
+      <li><b>01</b><strong>Tempered glass surface</strong><span>Hard enough that mouse feet don't scratch it, smooth enough that nothing drags.</span></li>
+      <li><b>02</b><strong>UV-printed design</strong><span>Liquid Noir is cured into the glass, so the print never rubs off.</span></li>
+      <li><b>03</b><strong>Full anti-slip foam base</strong><span>Grips the desk edge to edge and keeps the glass from rattling.</span></li>
+    </ol>
+  </div>
+  <dl class="spec-table">
+    <div><dt>Size</dt><dd>450 × 400 mm</dd></div>
+    <div><dt>Surface</dt><dd>Tempered glass</dd></div>
+    <div><dt>Design</dt><dd>UV-printed, Liquid Noir</dd></div>
+    <div><dt>Base</dt><dd>Black anti-slip foam, GLYCE logo</dd></div>
+    <div><dt>In the box</dt><dd>Pad, microfibre cloth</dd></div>
+    <div><dt>Made in</dt><dd>India</dd></div>
+  </dl>
+</section>
+
+<!-- Why glass -->
+<section class="why" id="why">
+  <h2>Why glass</h2>
+  <p class="lede">Cloth pads change as you use them. They fray, pill, soak up sweat and slow down. Glass doesn't: the glide you learn on day one is the glide you still have a year later.</p>
+  <div class="grid3">
+    <div><b>∞</b><h3>Same glide, every day</h3><p>Glass doesn't fray, pill or slow down.</p></div>
+    <div><b>1×</b><h3>One wipe, back to new</h3><p>Sweat, dust and fingerprints come off with the microfibre cloth.</p></div>
+    <div><b>0</b><h3>Zero slide</h3><p>A heavy glass sheet on a full anti-slip base. It doesn't move when you do.</p></div>
+  </div>
+</section>
+
+<!-- Collection -->
+<section class="collection" id="shop">
+  <h2>The collection</h2>
+  <div class="cols">
+    <article class="col">
+      <a class="tile" href="#product"><img src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir"><img src="assets/images/base.jpg" alt="" aria-hidden="true"><span class="tag">New</span></a>
+      <h3>Edge 2.0</h3>
+      <p class="lbl">Liquid Noir</p>
+      <div class="tags"><span>450 × 400 mm</span><span>Tempered glass</span><span>In stock</span></div>
+      <p>Black and white liquid swirls, printed into tempered glass. The pad that starts the line.</p>
+      <button class="add" data-buy><span>add</span><span>₹1,500</span></button>
+    </article>
+    <article class="col">
+      <div class="tile ghost"><span>Next drop</span></div>
+      <h3>Edge 2.0</h3>
+      <p class="lbl">New colourway</p>
+      <div class="tags"><span>Coming soon</span></div>
+      <p>Same glass, new print. Leave your email and we'll tell you the day it lands.</p>
+      <form class="notify" id="notify" novalidate>
+        <input id="nEmail" type="email" placeholder="Email address" aria-label="Email address for drop alerts" autocomplete="email">
+        <button class="add slim" type="submit"><span>notify me</span></button>
+        <p class="msg" id="nMsg" hidden></p>
+      </form>
+    </article>
+  </div>
+</section>
+
+<!-- Product sheet -->
+<section class="sheet-wrap" id="product">
+  <div class="sheet">
+    <div class="prod">
+      <div class="gallery">
+        <div class="main"><canvas class="gpx" id="gpx" aria-hidden="true"></canvas><img id="mainImg" src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir, top view">
+          <div class="care" id="care" hidden>
+            <h3>Care instructions</h3>
+            <ol>
+              <li>Wipe only with the microfibre cloth provided.</li>
+              <li><strong>Do not</strong> use soap, oil or any cleaning liquid on the surface.</li>
+              <li>Any attempt to remove the foam layer under the mousepad <strong>voids the warranty</strong>.</li>
+            </ol>
+          </div></div>
+        <div class="thumbs">
+          <button aria-pressed="true" data-bg="#e6e6e4" data-src="assets/images/top.jpg" data-alt="Glyce Edge 2.0 in Liquid Noir, top view" aria-label="Top view"><img src="assets/images/top.jpg" alt=""></button>
+          <button aria-pressed="false" data-bg="#e6e6e4" data-src="assets/images/base.jpg" data-alt="Glyce Edge 2.0, black base with embossed GLYCE logo" aria-label="Underside"><img src="assets/images/base.jpg" alt=""></button>
+          <button aria-pressed="false" data-bg="#e6e6e4" data-care="1" aria-label="Care instructions"><span class="ct">Care</span></button>
+        </div>
+      </div>
+      <div class="info">
+        <h2>Edge 2.0</h2>
+        <p class="sub">Glass mousepad · Liquid Noir</p>
+        <div class="opt"><span class="lbl">Colour</span><div class="seg"><button aria-pressed="true">Liquid Noir</button><span class="soon">More soon</span></div></div>
+        <ul class="perks"><li>Cash on delivery</li><li>UPI and cards</li><li>Foam-protected packing</li></ul>
+        <dl class="specs">
+          <div><dt>Size</dt><dd>450 × 400 mm</dd></div>
+          <div><dt>Surface</dt><dd>Tempered glass, UV-printed design</dd></div>
+          <div><dt>Base</dt><dd>Full black anti-slip backing with GLYCE logo</dd></div>
+          <div><dt>In the box</dt><dd>Pad, microfibre cloth, foam-protected packaging</dd></div>
+        </dl>
+        <button class="add" data-buy><span>add to bag</span><span>₹1,500</span></button>
+        <p class="note">Photos are product renders for now.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band light" id="product" style="padding-top:0">
-  <div class="wrap prod">
-    <div class="gallery">
-      <div class="main"><canvas class="gpx" id="gpx" aria-hidden="true"></canvas><img id="mainImg" src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir, top view">
-        <div class="care" id="care" hidden>
-          <h3>Care instructions</h3>
-          <ol>
-            <li>Wipe only with the microfibre cloth provided.</li>
-            <li><strong>Do not</strong> use soap, oil or any cleaning liquid on the surface.</li>
-            <li>Any attempt to remove the foam layer under the mousepad <strong>voids the warranty</strong>.</li>
-          </ol>
-        </div></div>
-      <div class="thumbs">
-        <button aria-pressed="true" data-bg="#dbdbd8" data-src="assets/images/top.jpg" data-alt="Glyce Edge 2.0 in Liquid Noir, top view" aria-label="Top view"><img src="assets/images/top.jpg" alt=""></button>
-        <button aria-pressed="false" data-bg="#dbdbd8" data-src="assets/images/base.jpg" data-alt="Glyce Edge 2.0, black base with embossed GLYCE logo" aria-label="Underside"><img src="assets/images/base.jpg" alt=""></button>
-        <button aria-pressed="false" data-bg="#dbdbd8" data-care="1" aria-label="Care instructions"><span class="ct">CARE</span></button>
-      </div>
-    </div>
-    <div class="info">
-      <h2>Glyce Edge 2.0</h2>
-      <p class="sub">Glass mousepad</p>
-      <div class="swatch"><i aria-hidden="true"></i><span>Colour: <strong>Liquid Noir</strong></span></div>
-      <div class="row"><span class="price">₹1,500</span><button class="btn" data-buy>Add to bag</button></div>
-      <ul class="perks"><li>Cash on delivery</li><li>UPI and cards</li><li>Foam-protected packing</li></ul>
-      <dl class="specs">
-        <div><dt>Size</dt><dd>450 × 400 mm</dd></div>
-        <div><dt>Surface</dt><dd>Tempered glass, UV-printed design</dd></div>
-        <div><dt>Base</dt><dd>Full black anti-slip backing with GLYCE logo</dd></div>
-        <div><dt>In the box</dt><dd>Pad, microfibre cloth, foam-protected packaging</dd></div>
-      </dl>
-      <p class="note">Photos are product renders for now.</p>
-    </div>
+<!-- FAQ -->
+<section class="faq-sec" id="faq">
+  <h2>Questions</h2>
+  <p class="lede">Anything else, message us and we'll reply within a day.</p>
+  <div class="faq">
+    <details open><summary>Will my mouse work on glass?</summary><p>Most modern optical gaming mice track very well on glass. Some older laser mice can struggle on glass surfaces, so check your mouse's sensor if it's an older model.</p></details>
+    <details><summary>How do I clean it?</summary><p>Wipe it with the microfibre cloth in the box. Do not use soap, oil or any cleaning liquid on the surface.</p></details>
+    <details><summary>Is the glass fragile?</summary><p>Tempered glass is much stronger than regular glass and isn't scratched by mouse feet. Like any glass, don't drop it on a hard floor or knock its edges.</p></details>
+    <details><summary>How can I pay?</summary><p>UPI, debit and credit cards, or cash on delivery.</p></details>
+    <details><summary>What voids the warranty?</summary><p>Any attempt to remove the foam layer under the mousepad voids the warranty.</p></details>
   </div>
 </section>
 
-<section class="band why" id="why">
-  <div class="wrap">
-    <div class="sec-head"><h2>Why glass beats cloth</h2><p>Cloth pads change as you use them. Glass stays exactly the same.</p></div>
-    <div class="grid3">
-      <div><b>∞</b><h3>Same glide, every day</h3><p>Glass doesn't fray, pill or slow down. Day one feels like day five hundred.</p></div>
-      <div><b>1×</b><h3>One wipe, back to new</h3><p>Sweat, dust and fingerprints come off with the microfibre cloth. No washing, no drying.</p></div>
-      <div><b>0</b><h3>Zero slide</h3><p>A heavy glass sheet on a full anti-slip base. It doesn't move when you do.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band light" id="faq">
-  <div class="wrap faq">
-    <div class="sec-head" style="display:block"><h2>Questions</h2><p style="margin-top:12px">Anything else, message us and we'll reply within a day.</p></div>
-    <div>
-      <details open><summary>Will my mouse work on glass?</summary><p>Most modern optical gaming mice track very well on glass. Some older laser mice can struggle on glass surfaces, so check your mouse's sensor if it's an older model.</p></details>
-      <details><summary>How do I clean it?</summary><p>Wipe it with the microfibre cloth in the box. Do not use soap, oil or any cleaning liquid on the surface.</p></details>
-      <details><summary>Is the glass fragile?</summary><p>Tempered glass is much stronger than regular glass and isn't scratched by mouse feet. Like any glass, don't drop it on a hard floor or knock its edges.</p></details>
-      <details><summary>How can I pay?</summary><p>UPI, debit and credit cards, or cash on delivery.</p></details>
-      <details><summary>What voids the warranty?</summary><p>Any attempt to remove the foam layer under the mousepad voids the warranty.</p></details>
-    </div>
-  </div>
-</section>
-
-<footer class="band" id="contact">
-  <div class="wrap">
-    <div><span class="logo">GLYCE</span><p style="margin:0">Glass mousepads, made in India.</p></div>
+<footer id="contact">
+  <div class="fcols">
     <div><h3>Shop</h3><ul><li><a href="#product">Edge 2.0</a></li><li><a href="#shop">Next drop</a></li></ul></div>
     <div><h3>Help</h3><ul><li><a href="#faq">FAQ</a></li><li>Shipping policy</li><li>Returns and refunds</li><li>Privacy policy</li><li>Terms of service</li></ul></div>
     <div><h3>Contact</h3><ul><li>Instagram</li><li>Email us</li><li>WhatsApp</li></ul></div>
+    <div><h3>GLYCE</h3><p>Glass mousepads, made in India.</p></div>
   </div>
+  <p class="giant" aria-hidden="true">GLYCE</p>
   <p class="legal">© 2026 GLYCE</p>
 </footer>
+
+<!-- Mini add bar, shown once the hero card is off screen -->
+<div class="mini" id="mini" aria-hidden="true"><span>Edge 2.0</span><button class="add" data-buy tabindex="-1"><span>add</span><span>₹1,500</span></button></div>
 
 <canvas class="pxc" id="pxc" aria-hidden="true"></canvas>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="Checkout">
-  <div class="dtop"><h2 id="dTitle">Your bag</h2><button class="x" id="close" aria-label="Close">×</button></div>
+  <div class="dtop"><h2 id="dTitle">Your bag</h2><button class="x" id="close" aria-label="Close">Close</button></div>
   <div id="checkout">
-    <div class="line"><img src="assets/images/top.jpg" alt=""><div><strong>Glyce Edge 2.0</strong><br>Liquid Noir<br><span id="unit">₹1,500</span></div>
+    <div class="line"><img src="assets/images/top.jpg" alt=""><div><strong>Edge 2.0</strong><br>Liquid Noir<br><span id="unit">₹1,500</span></div>
       <div class="qty"><button id="minus" aria-label="Fewer">−</button><span id="q">1</span><button id="plus" aria-label="More">+</button></div></div>
     <form id="order" novalidate>
       <label>Full name<input id="fName" autocomplete="name"></label>
@@ -168,13 +240,13 @@
       </fieldset>
       <div class="tot"><span>Total</span><span id="total">₹1,500</span></div>
       <p class="err" id="oErr" hidden></p>
-      <button class="btn" type="submit" id="placeBtn">Pay ₹1,500</button>
+      <button class="add" type="submit" id="placeBtn">Pay ₹1,500</button>
       <p class="note">Preview checkout. No payment is taken yet.</p>
     </form>
   </div>
   <div class="done" id="done" hidden>
     <h2>Order placed.</h2><p id="doneMsg"></p>
-    <button class="btn" id="doneClose">Back to the shop</button>
+    <button class="add" id="doneClose"><span>back to the shop</span></button>
   </div>
 </aside>
 
