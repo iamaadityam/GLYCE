@@ -279,10 +279,13 @@ legend{font:400 11px var(--display);letter-spacing:.14em;text-transform:uppercas
   html::-webkit-scrollbar{display:none}
   .sbar{display:block;position:fixed;top:0;right:0;bottom:0;width:16px;z-index:25;cursor:pointer;touch-action:none}
   .sbar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:8px;transform:translateX(-50%);background:url("../images/top.jpg") center 0/320px auto repeat-y;opacity:.28;box-shadow:inset 1px 0 0 var(--hair),inset -1px 0 0 var(--hair);transition:width .25s,opacity .25s}
-  .sbar i{position:absolute;top:0;left:50%;width:8px;height:var(--th,60px);transform:translate(-50%,var(--ty,0px));border-radius:1px;overflow:hidden;background:url("../images/top.jpg") center calc(var(--ty,0px) * -1)/320px auto repeat-y,#050505;box-shadow:inset 1px 0 0 rgba(255,255,255,.8),inset -1px 0 0 rgba(255,255,255,.8),inset 0 1px 0 #fff,inset 0 -1px 0 #fff,0 0 14px rgba(255,255,255,.22);transition:width .25s,box-shadow .25s}
-  .sbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.04) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.14) 60%,rgba(255,255,255,0) 80%)}
+  /* The thumb (i) moves by transform; the print inside it (span) moves the opposite way, so the thumb is a window onto the rail's print. No repaint while scrolling. */
+  .sbar i{position:absolute;top:0;left:0;right:0;height:60px;will-change:transform}
+  .sbar b{position:absolute;top:0;bottom:0;left:50%;width:8px;transform:translateX(-50%);overflow:hidden;border-radius:1px;background:#050505;box-shadow:inset 1px 0 0 rgba(255,255,255,.8),inset -1px 0 0 rgba(255,255,255,.8),inset 0 1px 0 #fff,inset 0 -1px 0 #fff,0 0 14px rgba(255,255,255,.22);transition:width .25s,box-shadow .25s}
+  .sbar span{position:absolute;top:0;left:0;right:0;height:100vh;background:url("../images/top.jpg") center 0/320px auto repeat-y;will-change:transform}
+  .sbar b::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.04) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.14) 60%,rgba(255,255,255,0) 80%)}
   .sbar:hover::before,.sbar.drag::before{width:12px;opacity:.4}
-  .sbar:hover i,.sbar.drag i{width:12px;box-shadow:inset 0 0 0 1px #fff,0 0 18px rgba(255,255,255,.35)}
+  .sbar:hover b,.sbar.drag b{width:12px;box-shadow:inset 0 0 0 1px #fff,0 0 18px rgba(255,255,255,.35)}
   .sbar.drag{cursor:grabbing}
 }
 .drawer,.mwrap{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
@@ -295,3 +298,26 @@ legend{font:400 11px var(--display);letter-spacing:.14em;text-transform:uppercas
    --mw and --mh come from main.js so the print lines up exactly with the transition tiles. */
 .stairs i{--is:max(var(--mw,100vw),var(--mh,100vh));--bx:calc(var(--c) * var(--mw,100vw) / -5);--by:0px;--ws:var(--mw,100vw) var(--mh,100vh);
   --ix:calc(var(--bx) + (var(--mw,100vw) - var(--is)) / 2);--iy:calc((var(--mh,100vh) - var(--is)) / 2)}
+
+/* Scroll reveals for the lower half (classes added by main.js, so nothing is hidden without JS or with reduced motion).
+   One shot per element. Small moves on a long exponential ease so things glide into place rather than bounce. --d is the stagger. */
+:root{--glide:cubic-bezier(.19,1,.22,1)}
+.rv{opacity:0;transform:translateY(12px)}
+.rv.rv-f{transform:none}
+.rv.in{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.25,.1,.25,1) var(--d,0s),transform 1.2s var(--glide) var(--d,0s)}
+/* Hairlines draw themselves: rows draw their bottom rule left to right, columns their divider top to bottom */
+.rv.rv-lb{border-bottom-color:transparent;background:linear-gradient(var(--hair),var(--hair)) 0 100%/0 1px no-repeat}
+.rv.rv-ll{border-left-color:transparent;background:linear-gradient(var(--hair),var(--hair)) 0 0/1px 0 no-repeat}
+.rv.rv-lt{border-top-color:transparent;background:linear-gradient(var(--hair),var(--hair)) 0 0/0 1px no-repeat}
+.rv.rv-lb.in,.rv.rv-lt.in{background-size:100% 1px;transition:opacity .9s ease var(--d,0s),background-size 1.4s var(--glide) var(--d,0s)}
+.rv.rv-ll.in{background-size:1px 100%;transition:opacity .9s ease var(--d,0s),transform 1.2s var(--glide) var(--d,0s),background-size 1.4s var(--glide) var(--d,0s)}
+/* Headings rise out of a mask */
+.rv-h{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.rv-h>.rv-hi{display:block;transform:translateY(100%)}
+.rv-h.in>.rv-hi{transform:none;transition:transform 1.3s var(--glide) var(--d,0s)}
+/* Product glass settles from a slight tilt, like the hero pad, then a faint glint crosses it */
+.rv-tilt{opacity:0;transform:perspective(1600px) translateY(20px) rotateX(16deg) scale(.98);transform-origin:50% 100%}
+.rv-tilt.in{opacity:1;transform:none;transition:opacity 1s cubic-bezier(.25,.1,.25,1) var(--d,0s),transform 1.5s var(--glide) var(--d,0s)}
+.card .ph::before,.gallery .main::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.1) 49%,rgba(255,255,255,.03) 54%,transparent 62%);transform:translateX(-130%)}
+.rv-tilt.in .ph::before,.rv-tilt.in.main::before{animation:glint 1.8s cubic-bezier(.45,0,.2,1) calc(var(--d,0s) + .5s) both}
+@keyframes glint{to{transform:translateX(130%)}}

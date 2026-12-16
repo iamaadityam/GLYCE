@@ -78,21 +78,26 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
   const c=!!b.dataset.care;$('mainImg').hidden=c;$('care').hidden=!c;if(!c){$('mainImg').src=b.dataset.src;$('mainImg').alt=b.dataset.alt}
   await pixels(g,12,'out');swapping=false;
 }));
-// Custom scrollbar: thumb position and size follow the page; drag the thumb or click the rail.
+// Custom scrollbar. Sizes are measured only when the page or window changes size; scrolling just moves two layers
+// (the thumb, and the print inside it the opposite way), so it costs no layout or repaint. Drags are applied once per frame.
 (()=>{
-  const bar=$('sbar'),th=bar.querySelector('i'),html=document.documentElement;
+  const bar=$('sbar'),th=bar.querySelector('i'),pr=bar.querySelector('span'),html=document.documentElement;
   if(getComputedStyle(bar).display==='none')return;
-  let H=0,T=0,M=0,raf=0;
-  const draw=()=>{raf=0;H=bar.clientHeight;M=html.scrollHeight-innerHeight;T=Math.max(48,Math.round(H*innerHeight/html.scrollHeight));
-    const y=M>0?(H-T)*scrollY/M:0;bar.style.setProperty('--th',T+'px');bar.style.setProperty('--ty',y.toFixed(1)+'px')};
-  const q=()=>{if(!raf)raf=requestAnimationFrame(draw)};
-  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe(document.body);draw();
-  const to=y=>scrollTo({top:y,behavior:'instant'});
+  let H=0,T=0,M=0,y=-1,raf=0,mraf=0;
+  const place=()=>{raf=0;const f=M>0?Math.min(1,Math.max(0,scrollY/M)):0,ny=Math.round((H-T)*f*2)/2;if(ny===y)return;y=ny;
+    th.style.transform='translate3d(0,'+y+'px,0)';pr.style.transform='translate3d(0,'+(-y)+'px,0)'};
+  const measure=()=>{mraf=0;H=bar.clientHeight;const sh=html.scrollHeight;M=sh-innerHeight;
+    const nt=Math.max(48,Math.round(H*innerHeight/sh));if(nt!==T){T=nt;th.style.height=T+'px'}y=-1;place()};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(place)},{passive:true});
+  const qm=()=>{if(!mraf)mraf=requestAnimationFrame(measure)};
+  addEventListener('resize',qm);new ResizeObserver(qm).observe(document.body);measure();
+  let want=null,draf=0;
+  const to=v=>{want=v;if(!draf)draf=requestAnimationFrame(()=>{draf=0;scrollTo({top:want,behavior:'instant'})})};
   bar.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;e.preventDefault();
-    const r=bar.getBoundingClientRect();
-    if(e.target!==th)to((e.clientY-r.top-T/2)/(H-T)*M);
-    const y0=e.clientY,s0=scrollY;bar.classList.add('drag');bar.setPointerCapture(e.pointerId);
+    const r=bar.getBoundingClientRect();let s0=scrollY;
+    if(!th.contains(e.target)){s0=Math.min(M,Math.max(0,(e.clientY-r.top-T/2)/(H-T)*M));scrollTo({top:s0,behavior:'instant'})}
+    const y0=e.clientY;bar.classList.add('drag');bar.setPointerCapture(e.pointerId);
     const mv=ev=>to(s0+(ev.clientY-y0)*M/(H-T));
     const up=()=>{bar.classList.remove('drag');bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
@@ -100,6 +105,45 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
 })();
 document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.closest('.ml'))return;a.addEventListener('click',e=>{const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();go(h)})});
 $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#cfcfcf':'#ff8a8a';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
+// Scroll reveals for the lower half: each group animates once as it comes into view, its items staggered.
+(()=>{
+  if(still||!('IntersectionObserver' in window))return;
+  const D=(i,step)=>(i*step/1000).toFixed(3)+'s';
+  // [container, items inside it (or null for the container itself), reveal class, stagger in ms]
+  // [container, items inside it (or null for the container itself), reveal classes, stagger in ms, classes for the first item if different]
+  const groups=[
+    ['.specbar .wrap',':scope>div','rv rv-ll',70,'rv'],
+    ['.icons.big',':scope>li','rv',50],
+    ['#shop .grid',':scope>.card','rv-tilt',110],
+    ['.gallery .main',null,'rv-tilt',0],
+    ['.thumbs',':scope>button','rv',60],
+    ['.info',':scope>:not(h2):not(.specs)','rv',50],
+    ['.specs',':scope>div','rv rv-f rv-lb',55],
+    ['.why .grid3',null,'rv rv-f rv-lt',0],
+    ['.why .grid3',':scope>div','rv rv-ll',90,'rv'],
+    ['.faq',':scope details','rv rv-f rv-lb',55],
+    ['footer .wrap',':scope>div','rv',70],
+    ['.legal',null,'rv rv-f rv-lt',0]
+  ];
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target._rv.forEach(el=>el.classList.add('in'));io.unobserve(e.target)}
+  // The huge top margin counts everything above the screen as seen, so a jump past a section (menu link, reload mid-page)
+  // still reveals it; the bottom margin waits until a group is a little way onto the screen.
+  }),{rootMargin:'100000px 0px -12% 0px'});
+  const watch=(box,els)=>{box._rv=els;io.observe(box)};
+  // Section headings rise from a mask, their intro line follows
+  document.querySelectorAll('.sec-head h2,.info h2').forEach(h=>{
+    h.innerHTML='<span class="rv-hi">'+h.innerHTML+'</span>';h.classList.add('rv-h');
+    const p=h.parentElement.querySelector(':scope>p');const els=[h];
+    if(p){p.classList.add('rv');p.style.setProperty('--d','.12s');els.push(p)}
+    watch(h,els);
+  });
+  groups.forEach(([box,items,cls,step,first])=>document.querySelectorAll(box).forEach(b=>{
+    const els=items?[...b.querySelectorAll(items)]:[b];
+    els.forEach((el,i)=>{el.classList.add(...(i===0&&first?first:cls).split(' '));el.style.setProperty('--d',D(i,step))});
+    watch(b,els.concat(b._rv||[]));
+  }));
+})();
 // Anatomy: the layers open with scroll. On desktop they pin mid-screen through a tall track, finishing a little early so the
 // open stack holds briefly before the page moves on; on phones they open as the stack crosses the screen.
 (()=>{
