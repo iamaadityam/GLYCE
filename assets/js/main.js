@@ -2,6 +2,8 @@
 const PRICE=1500;let q=1,bag=0;
 const $=id=>document.getElementById(id);
 const inr=n=>'₹'+n.toLocaleString('en-IN');
+const msgs=['GLYCE EDGE 2.0 IS HERE','LIQUID NOIR','TEMPERED GLASS, UV-PRINTED','CASH ON DELIVERY ACROSS INDIA','MADE IN INDIA'];
+const t=msgs.map(m=>'<span>'+m+'</span><span>↓</span>').join('');$('tick').innerHTML=t;$('tick2').innerHTML=t;
 const drawer=$('drawer'),scrim=$('scrim');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -28,7 +30,7 @@ async function go(hash){
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));menu.classList.remove('instant');
   await pixels(pxc,'',innerWidth<700?10:20,'out');pxc.style.pointerEvents='none';going=false;
 }
-const links=[['Edge 2.0','#product','Liquid Noir, ₹1,500','EDGE 2.0  ·  LIQUID NOIR'],['Anatomy','#specs','Glass, print, base','THREE LAYERS'],['Why glass','#why','Glide that never wears in','SAME GLIDE EVERY DAY'],['Collection','#shop','Now and next','NEXT DROP SOON'],['FAQ','#faq','Care, payment, warranty','QUESTIONS ANSWERED'],['Contact','#contact','Instagram, email, WhatsApp','SAY HELLO']];
+const links=[['Shop','#shop','Glass mousepads','GLASS MOUSEPADS'],['Edge 2.0','#product','Liquid Noir, ₹1,500','EDGE 2.0  ·  LIQUID NOIR'],['Why glass','#why','Glide that never wears in','SAME GLIDE EVERY DAY'],['FAQ','#faq','Care, payment, warranty','QUESTIONS ANSWERED'],['Contact','#contact','Instagram, email, WhatsApp','SAY HELLO']];
 const rep=s=>Array(4).fill('<span>'+s+'</span><img src="assets/images/top.jpg" alt="">').join('');
 $('mlinks').innerHTML=links.map(([l,h,s,loop],i)=>'<div class="ml"><a href="'+h+'" style="--i:'+i+'"><span>'+l+'</span><small>'+s+'</small><div class="sl" aria-hidden="true"><div class="loop">'+rep(loop)+'</div><div class="loop">'+rep(loop)+'</div></div></a></div>').join('');
 const menu=$('menu'),mBtn=$('menuBtn');
@@ -43,13 +45,8 @@ document.querySelectorAll('.ml a').forEach(a=>{
   a.addEventListener('mouseleave',e=>{sl.style.top=side(e)+'%'})}
   a.addEventListener('click',e=>{e.preventDefault();sl.style.top='100%';go(a.getAttribute('href'))});
 });
-// Mini add bar: shown once the hero's spec card has scrolled away, hidden again near the product sheet's own button
-const mini=$('mini');const seen={card:true,product:false};
-const syncMini=()=>{const on=!seen.card&&!seen.product;mini.classList.toggle('on',on);mini.setAttribute('aria-hidden',!on);mini.querySelector('button').tabIndex=on?0:-1};
-new IntersectionObserver(es=>{es.forEach(e=>{seen[e.target.id==='heroCard'?'card':'product']=e.isIntersecting});syncMini()},{threshold:0}).observe($('heroCard'));
-new IntersectionObserver(es=>{es.forEach(e=>{seen.product=e.isIntersecting});syncMini()},{rootMargin:'-30% 0px -30% 0px'}).observe(document.querySelector('.info .add'));
-// Exploded layers open as the diagram comes into view
-new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('open',e.isIntersecting)),{threshold:.35}).observe($('explode'));
+const prog=$('progress');let tk=0;
+addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(m>0?scrollY/m:0)+')'})},{passive:true});
 function render(){$('q').textContent=q;$('total').textContent=inr(PRICE*q);const p=document.querySelector('input[name=pay]:checked').value;$('placeBtn').textContent=p==='Cash on delivery'?'Place order':'Pay '+inr(PRICE*q);$('bagCount').textContent=bag}
 function open(){drawer.hidden=false;scrim.hidden=false;$('checkout').hidden=false;$('done').hidden=true;$('dTitle').textContent='Your bag';render();$('close').focus()}
 function close(){drawer.hidden=true;scrim.hidden=true}
@@ -83,5 +80,7 @@ $('order').addEventListener('submit',e=>{e.preventDefault();
   bag=0;q=1;$('bagCount').textContent=0;
 });
 $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#1a1a1a':'#b00020';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
+// Exploded layers open as the diagram comes into view
+new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('open',e.isIntersecting)),{threshold:.35}).observe($('explode'));
 render();
 }
