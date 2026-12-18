@@ -6,15 +6,24 @@
 <title>GLYCE glass mousepad store</title>
 <meta name="description" content="GLYCE makes premium glass mousepads in India. Glyce Edge 2.0 in Liquid Noir: 450 × 400 mm, UV-printed, anti-slip base. ₹1,500 with cash on delivery.">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="GLYCE glass mousepads">
 <meta property="og:description" content="Glyce Edge 2.0 in Liquid Noir. Glass, UV-printed, built for glide that never wears in.">
 <meta property="og:image" content="assets/images/top.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GLYCE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Oxanium:wght@300;400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@200..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
 <script src="assets/js/main.js" defer></script>
 <script type="module" src="assets/js/checkout.js"></script>
@@ -42,7 +51,7 @@
 
 <div class="sbar" id="sbar" aria-hidden="true"><i><b><span></span></b></i></div>
 
-<div class="menu" id="menu" aria-hidden="true">
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="stairs"><i style="--o:4;--c:0"></i><i style="--o:3;--c:1"></i><i style="--o:2;--c:2"></i><i style="--o:1;--c:3"></i><i style="--o:0;--c:4"></i></div>
   <div class="mwrap">
     <div class="mtop"><span class="logo">GLYCE</span><button class="mclose" id="mclose" aria-label="Close menu"><svg width="40" height="40" viewBox="0 0 68 68" aria-hidden="true"><path d="M1.5 1.5l65 65M66.5 1.5l-65 65" stroke="currentColor" stroke-width="3"/></svg></button></div>
@@ -89,8 +98,8 @@
   <div class="explode" id="explode">
     <div class="stack" aria-hidden="true">
       <div class="layer l1"></div>
-      <div class="layer l2"><img src="assets/images/top.jpg" alt=""></div>
-      <div class="layer l3"><img src="assets/images/base.jpg" alt=""></div>
+      <div class="layer l2"><img src="assets/images/top.jpg" alt="" decoding="async"></div>
+      <div class="layer l3"><img src="assets/images/base.jpg" alt="" loading="lazy" decoding="async"></div>
     </div>
     <ol class="callouts">
       <li><b>01</b><strong>Glass surface</strong><span>Hard enough that mouse feet don't scratch it, smooth enough that nothing drags.</span></li>
@@ -106,7 +115,7 @@
     <div class="sec-head"><h2>Glass mousepads</h2><p>Every design is printed on glass and made in small batches.</p></div>
     <div class="grid">
       <a class="card" href="#product">
-        <div class="ph"><img src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir"><img src="assets/images/base.jpg" alt="" aria-hidden="true"><span class="tag">New</span></div>
+        <div class="ph"><img src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir" loading="lazy" decoding="async"><img src="assets/images/base.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="tag">New</span></div>
         <div class="meta"><div><h3>Edge 2.0</h3><p>Liquid Noir</p></div><span class="price">₹1,500</span></div>
       </a>
       <div class="card">
@@ -125,7 +134,7 @@
 <section class="band light" id="product" style="padding-top:0">
   <div class="wrap prod">
     <div class="gallery">
-      <div class="main"><div class="gpx glassfx" id="gpx" aria-hidden="true"></div><img id="mainImg" src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir, top view">
+      <div class="main"><div class="gpx glassfx" id="gpx" aria-hidden="true"></div><img id="mainImg" loading="lazy" decoding="async" src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir, top view">
         <div class="care" id="care" hidden>
           <h3>Care instructions</h3>
           <ol>
@@ -135,8 +144,8 @@
           </ol>
         </div></div>
       <div class="thumbs">
-        <button aria-pressed="true" data-src="assets/images/top.jpg" data-alt="Glyce Edge 2.0 in Liquid Noir, top view" aria-label="Top view"><img src="assets/images/top.jpg" alt=""></button>
-        <button aria-pressed="false" data-src="assets/images/base.jpg" data-alt="Glyce Edge 2.0, black base with embossed GLYCE logo" aria-label="Underside"><img src="assets/images/base.jpg" alt=""></button>
+        <button aria-pressed="true" data-src="assets/images/top.jpg" data-alt="Glyce Edge 2.0 in Liquid Noir, top view" aria-label="Top view"><img src="assets/images/top.jpg" alt="" loading="lazy" decoding="async"></button>
+        <button aria-pressed="false" data-src="assets/images/base.jpg" data-alt="Glyce Edge 2.0, black base with embossed GLYCE logo" aria-label="Underside"><img src="assets/images/base.jpg" alt="" loading="lazy" decoding="async"></button>
         <button aria-pressed="false" data-care="1" aria-label="Care instructions"><span class="ct">CARE</span></button>
       </div>
     </div>
@@ -193,7 +202,7 @@
 
 <div class="pxc glassfx" id="pxc" aria-hidden="true"></div>
 <div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-label="Checkout">
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="dtop"><h2 id="dTitle">Your bag</h2><button class="x" id="close" aria-label="Close">×</button></div>
   <div id="checkout">
     <div id="lines"></div>

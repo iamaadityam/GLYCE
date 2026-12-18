@@ -1,8 +1,15 @@
 {
 const $=id=>document.getElementById(id);
+// Install and offline support (sw.js sits next to index.html, so this works at a domain root or under a sub-path).
+// Registered after load so it never competes with the first paint; skipped on file:// pages.
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})},{once:true});
 const msgs=['GLYCE EDGE 2.0 IS HERE','LIQUID NOIR','GLASS, UV-PRINTED','CASH ON DELIVERY ACROSS INDIA','MADE IN INDIA'];
 const t=msgs.map(m=>'<span>'+m+'</span><span>↓</span>').join('');$('tick').innerHTML=t;$('tick2').innerHTML=t;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// The screen height with the browser's bars shown (100svh). Unlike innerHeight it doesn't change as a phone's URL bar
+// slides in and out mid-scroll, so scroll-driven scenes don't lurch when it does.
+const svhEl=document.createElement('div');svhEl.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.append(svhEl);
+const svh=()=>svhEl.offsetHeight||innerHeight;
 // A refresh always starts at the very top, so the hero reveal plays from the beginning. The browser's own scroll restore is
 // turned off; coming back to the page with the Back button still returns you to where you were.
 (()=>{const K='glyce.scroll',html=document.documentElement;
@@ -127,10 +134,35 @@ const links=[['Shop','#shop','Glass mousepads','GLASS MOUSEPADS'],['Edge 2.0','#
 const rep=s=>Array(4).fill('<span>'+s+'</span><img src="assets/images/top.jpg" alt="">').join('');
 $('mlinks').innerHTML=links.map(([l,h,s,loop],i)=>'<div class="ml"><a href="'+h+'" style="--i:'+i+'"><span>'+l+'</span><small>'+s+'</small><div class="sl" aria-hidden="true"><div class="loop">'+rep(loop)+'</div><div class="loop">'+rep(loop)+'</div></div></a></div>').join('');
 const menu=$('menu'),mBtn=$('menuBtn');
+// The menu and the bag are modal. While one is open the page behind can't scroll (overflow on the root, plus a touchmove
+// guard for older iOS, which ignores that for touch), nothing behind can be reached by Tab or a screen reader (inert), and
+// the system Back gesture closes the overlay instead of leaving the site or the installed app. checkout.js uses it too.
+const overlay=(()=>{const html=document.documentElement;let on=false,back=null,sy=0,skip=0;
+  const start=e=>{sy=e.touches[0].clientY};
+  const guard=e=>{if(e.touches.length>1)return;const y=e.touches[0].clientY,dy=y-sy;sy=y;
+    const s=e.target.closest&&e.target.closest('.mwrap,.drawer');
+    if(!s||s.scrollHeight<=s.clientHeight+1||(dy>0&&s.scrollTop<=0)||(dy<0&&s.scrollTop+s.clientHeight>=s.scrollHeight-1)){if(e.cancelable)e.preventDefault()}};
+  addEventListener('popstate',()=>{if(skip){skip--;return}if(back){const f=back;back=null;f()}});
+  return {
+    open(keep,onBack){if(on)return;on=true;
+      html.style.overflow='hidden';html.style.overscrollBehavior='none';
+      for(const el of document.body.children)el.inert=!keep.includes(el);
+      addEventListener('touchstart',start,{passive:true});addEventListener('touchmove',guard,{passive:false});
+      back=onBack;history.pushState({glyceOverlay:1},'')},
+    close(){if(!on)return;on=false;
+      html.style.overflow='';html.style.overscrollBehavior='';
+      for(const el of document.body.children)el.inert=false;
+      removeEventListener('touchstart',start);removeEventListener('touchmove',guard);
+      // Closed from the page rather than by Back: take our history entry off again
+      if(back){back=null;skip++;history.back()}}
+  }})();
+window.glyceOverlay=overlay;
 // The menu columns line their print up with the transition tiles: give them the menu's size.
 const sizeMenu=()=>{menu.style.setProperty('--mw',menu.clientWidth+'px');menu.style.setProperty('--mh',menu.clientHeight+'px')};
 sizeMenu();addEventListener('resize',sizeMenu);
-function setMenu(o){if(o)sizeMenu();menu.classList.toggle('open',o);menu.setAttribute('aria-hidden',!o);mBtn.setAttribute('aria-expanded',o);document.documentElement.style.overflow=o?'hidden':'';if(o)setTimeout(()=>$('mclose').focus(),450);else mBtn.focus({preventScroll:true})}
+function setMenu(o){if(o)sizeMenu();menu.classList.toggle('open',o);menu.setAttribute('aria-hidden',!o);mBtn.setAttribute('aria-expanded',o);
+  if(o){overlay.open([menu,$('pxc'),svhEl],()=>setMenu(false));setTimeout(()=>$('mclose').focus(),450)}
+  else{overlay.close();mBtn.focus({preventScroll:true})}}
 mBtn.addEventListener('click',()=>setMenu(true));
 $('mclose').addEventListener('click',()=>setMenu(false));
 const fine=matchMedia('(hover:hover)').matches;
@@ -150,14 +182,15 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
   document.querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
   const g=$('gpx');await pixels(g,lite?8:12,'in');
   if(b.dataset.bg)document.documentElement.style.setProperty('--surface',b.dataset.bg);
-  const c=!!b.dataset.care;$('mainImg').hidden=c;$('care').hidden=!c;if(!c){$('mainImg').src=b.dataset.src;$('mainImg').alt=b.dataset.alt}
+  const c=!!b.dataset.care;$('mainImg').hidden=c;$('care').hidden=!c;if(!c){$('mainImg').src=b.dataset.src;$('mainImg').alt=b.dataset.alt;try{await $('mainImg').decode()}catch(e){}}
   await pixels(g,12,'out');swapping=false;
 }));
 // Custom scrollbar. Sizes are measured only when the page or window changes size; scrolling just moves two layers
 // (the thumb, and the print inside it the opposite way), so it costs no layout or repaint. Drags are applied once per frame.
-(()=>{
-  const bar=$('sbar'),th=bar.querySelector('i'),pr=bar.querySelector('span'),html=document.documentElement;
-  if(getComputedStyle(bar).display==='none')return;
+(()=>{const bar=$('sbar'),mq=matchMedia('(hover:hover) and (pointer:fine)');
+ const init=()=>{if(!mq.matches||bar._on)return;bar._on=1;
+  const th=bar.querySelector('i'),pr=bar.querySelector('span'),html=document.documentElement;
+  const jump=y=>{html.style.scrollBehavior='auto';scrollTo(0,y);html.style.scrollBehavior=''};
   let H=0,T=0,M=0,y=-1,raf=0,mraf=0;
   const place=()=>{raf=0;const f=M>0?Math.min(1,Math.max(0,scrollY/M)):0,ny=Math.round((H-T)*f*2)/2;if(ny===y)return;y=ny;
     th.style.transform='translate3d(0,'+y+'px,0)';pr.style.transform='translate3d(0,'+(-y)+'px,0)'};
@@ -167,16 +200,18 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
   const qm=()=>{if(!mraf)mraf=requestAnimationFrame(measure)};
   addEventListener('resize',qm);new ResizeObserver(qm).observe(document.body);measure();
   let want=null,draf=0;
-  const to=v=>{want=v;if(!draf)draf=requestAnimationFrame(()=>{draf=0;scrollTo({top:want,behavior:'instant'})})};
+  const to=v=>{want=v;if(!draf)draf=requestAnimationFrame(()=>{draf=0;jump(want)})};
   bar.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;e.preventDefault();
     const r=bar.getBoundingClientRect();let s0=scrollY;
-    if(!th.contains(e.target)){s0=Math.min(M,Math.max(0,(e.clientY-r.top-T/2)/(H-T)*M));scrollTo({top:s0,behavior:'instant'})}
+    if(!th.contains(e.target)){s0=Math.min(M,Math.max(0,(e.clientY-r.top-T/2)/(H-T)*M));jump(s0)}
     const y0=e.clientY;bar.classList.add('drag');bar.setPointerCapture(e.pointerId);
     const mv=ev=>to(s0+(ev.clientY-y0)*M/(H-T));
     const up=()=>{bar.classList.remove('drag');bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
   });
+ };
+ init();if(mq.addEventListener)mq.addEventListener('change',init);
 })();
 document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.closest('.ml'))return;a.addEventListener('click',e=>{const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();go(h)})});
 $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#cfcfcf':'#ff8a8a';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
@@ -200,11 +235,15 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
     ['footer .wrap',':scope>div','rv',70],
     ['.legal',null,'rv rv-f rv-lt',0]
   ];
-  const io=new IntersectionObserver(es=>es.forEach(e=>{
-    if(e.isIntersecting){e.target._rv.forEach(el=>el.classList.add('in'));io.unobserve(e.target)}
+  const io=new IntersectionObserver(es=>{const n=new Map();es.forEach(e=>{
+    if(!e.isIntersecting)return;const t=e.target,r=e.boundingClientRect;
+    // Items of one group that arrive together (a row on wider screens) come in one after another; one arriving alone,
+    // or one already passed above the screen, comes in at once
+    if(t._grp){const on=r.bottom>0&&r.top<innerHeight,i=n.get(t._grp)||0;t.style.setProperty('--d',on?D(i,t._step):'0s');if(on)n.set(t._grp,i+1)}
+    t._rv.forEach(el=>el.classList.add('in'));io.unobserve(t)});
   // The huge top margin counts everything above the screen as seen, so a jump past a section (menu link, reload mid-page)
-  // still reveals it; the bottom margin waits until a group is a little way onto the screen.
-  }),{rootMargin:'100000px 0px -12% 0px'});
+  // still reveals it; the bottom margin waits until an item is a little way onto the screen.
+  },{rootMargin:'100000px 0px -12% 0px'});
   const watch=(box,els)=>{box._rv=els;io.observe(box)};
   // Section headings rise from a mask, their intro line follows
   document.querySelectorAll('.sec-head h2,.info h2').forEach(h=>{
@@ -214,9 +253,8 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
     watch(h,els);
   });
   groups.forEach(([box,items,cls,step,first])=>document.querySelectorAll(box).forEach(b=>{
-    const els=items?[...b.querySelectorAll(items)]:[b];
-    els.forEach((el,i)=>{el.classList.add(...(i===0&&first?first:cls).split(' '));el.style.setProperty('--d',D(i,step))});
-    watch(b,els.concat(b._rv||[]));
+    if(!items){b.classList.add(...cls.split(' '));watch(b,[b]);return}
+    b.querySelectorAll(items).forEach((el,i)=>{el.classList.add(...(i===0&&first?first:cls).split(' '));el._grp=b;el._step=step;watch(el,[el])});
   }));
 })();
 // Anatomy: the layers open with scroll. On desktop they pin mid-screen through a tall track, finishing a little early so the
@@ -225,21 +263,25 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
   const track=$('xtrack'),ex=$('explode');if(!track||!ex)return;
   const stack=ex.querySelector('.stack'),lis=[...ex.querySelectorAll('.callouts li')];
   const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v);let queued=false,lastE=-1;
+  let own=false;
   const render=f=>{const e=ease(f);if(e===lastE)return;lastE=e;
     ex.style.setProperty('--e',e.toFixed(4));
-    lis.forEach((li,i)=>li.style.setProperty('--k',ease(cl((e-(.12+i*.26))/.22)).toFixed(3)));
+    if(!own)lis.forEach((li,i)=>li.style.setProperty('--k',ease(cl((e-(.12+i*.26))/.22)).toFixed(3)));
   };
   const toward=follow(render);
   // Where the scroll would be with the layers just fully open (desktop pin only)
   let openAt=null;
   const draw=()=>{queued=false;
-    const vh=innerHeight,hd=document.querySelector('.top'),hdr=hd?hd.offsetHeight:0,r=track.getBoundingClientRect(),eh=ex.offsetHeight;
-    let e;openAt=null;
+    const vh=svh(),hd=document.querySelector('.top'),hdr=hd?hd.offsetHeight:0,r=track.getBoundingClientRect(),eh=ex.offsetHeight;
+    let e;openAt=null;const was=own;own=false;
     if(still)e=1;
     else if(r.height>eh+40){const mid=hdr+(vh-hdr)/2,span=r.height-eh-vh*HOLD;ex.style.setProperty('--xt',Math.round(mid-eh/2)+'px');
       e=cl((mid-(r.top+eh/2))/span);openAt=scrollY+r.top-(mid-eh/2-span);if(e<.72||e>=1)openAt=null}
-    else{const s=stack.getBoundingClientRect();e=cl((vh*.85-s.top)/(vh*.55))}
-    ex.style.setProperty('--zm',Math.min(150,Math.max(70,innerWidth*.14))+'px');
+    else{const s=stack.getBoundingClientRect();e=cl((vh*.85-s.top)/(vh*.55));own=true;
+      // Not pinned (phones, short landscape screens): each callout comes in as it rises into the lower part of the screen,
+      // so its reveal is seen rather than finished below the fold
+      lis.forEach(li=>li.style.setProperty('--k',ease(cl((vh*.96-li.getBoundingClientRect().top)/(vh*.22))).toFixed(3)))}
+    if(own!==was)lastE=-1;
     toward(e);
   };
   magnets.push(()=>{draw();return openAt});
@@ -255,17 +297,31 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
 const HERO_HOLD=.6;
 (()=>{
   const hero=$('top'),scene=$('scene'),pad=$('pad'),num=$('meterN');if(!hero)return;
+  const copy=scene.querySelector('.copy'),hud=scene.querySelector('.hud.tl');
   const cl=v=>v<0?0:v>1?1:v,ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
-  let W=0,H=0,mobile=false,pw=0,hdr=0,lastP=-1,queued=false,toward=null,lastX=-1,scEnd=.76,cyEnd=0,rxEnd=12,K=1;
+  let W=0,H=0,mobile=false,pw=0,hdr=0,lastP=-1,queued=false,toward=null,lastX=-1,scEnd=.76,cyEnd=0,rxEnd=12,K=1,sig='';
   const size=()=>{const hd=document.querySelector('.top');hdr=hd?hd.offsetHeight:0;hero.style.setProperty('--hdr',hdr+'px');
-    W=scene.clientWidth;H=scene.clientHeight;mobile=W<760;pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');
-    // Finished pose on desktop: the pad is the focus. It ends large and tilted back a little, like a pad on a desk seen at
-    // an angle, its top just under the header and its lower part running off the bottom of the screen behind the headline
-    // (the scene's bottom fade darkens it there so the title stays readable). Phones keep the whole pad in view.
-    if(mobile){scEnd=1;cyEnd=H*.36;rxEnd=12}else{rxEnd=26;const wide=Math.min(W*.66,H*1.5);
+    const w=scene.clientWidth,h=scene.clientHeight,key=w+'x'+h+'x'+hdr;
+    // A phone's URL bar sliding in or out changes none of these (the scene is sized in svh): nothing to redo
+    if(key===sig)return;sig=key;W=w;H=h;
+    // Which finished pose: portrait phones keep the whole pad in view; portrait tablets get it whole and large; every
+    // landscape screen (desktops, landscape tablets, phones on their side) gets the desktop pose described below.
+    const portrait=H>W*1.05;mobile=portrait&&W<760;
+    // Short phones: the HUD would sit on the pad, and the title already names it
+    scene.classList.toggle('nohud',mobile&&H<500);
+    pw=mobile?W*.86:Math.min(W*.5,H*.78);hero.style.setProperty('--pw',pw+'px');
+    if(portrait){
+      // Fit the pad into the free band between the HUD and the title block (offsetTop ignores the title's entrance
+      // transform). A phone may tuck the pad's near edge a little under the title; 1.05 allows for that edge's perspective.
+      const top=hud.offsetParent?hud.offsetTop+hud.offsetHeight+12:16,room=copy.offsetTop-12-top+(mobile?Math.min(24,pw*.09):0);
+      rxEnd=mobile?12:26;const fit=room/(8/9*Math.cos(rxEnd*Math.PI/180)*1.05);
+      scEnd=Math.min(mobile?pw:Math.min(W*.8,pw*2.2),fit)/pw;cyEnd=top+room/2;
+    }else{
+      // Desktop pose: the pad is the focus. It ends large and tilted back a little, like a pad on a desk seen at an angle,
+      // its top just under the header and its lower part running off the bottom of the screen behind the headline (the
+      // scene's bottom fade darkens it there so the title stays readable).
+      rxEnd=26;const wide=Math.min(W*.66,H*1.5);
       scEnd=Math.min(2.2,wide/pw);const seen=pw*8/9*scEnd*Math.cos(rxEnd*Math.PI/180);cyEnd=H*.05+seen/2}
-    // Lay the pad out at its largest size and scale it down during the reveal, never up, so the browser draws the print
-    // at full detail and it stays sharp when it settles. Thin lines on it are scaled by K to look the same as before.
     K=Math.max(1,scEnd,1.12);pad.style.setProperty('--padw',(pw*K)+'px');pad.style.setProperty('--k',K.toFixed(4));
     lastP=-1;render(toward&&toward.cur()!=null?toward.cur():target());if(toward)toward(target());exit()};
   const total=()=>hero.offsetHeight-H-H*HERO_HOLD;
@@ -297,6 +353,8 @@ const HERO_HOLD=.6;
   toward=follow(render);
   addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;toward(target());exit()})}},{passive:true});
   addEventListener('resize',size);size();
+  // The title block's height, and so the room above it, settles once the web fonts arrive
+  if(document.fonts)document.fonts.ready.then(()=>{sig='';size()});
   // Coming to rest with the pad nearly revealed: glide on to the fully revealed state
   magnets.push(()=>{const p=target();return p>=.86&&p<1?hero.offsetTop-hdr+total():null});
 })();

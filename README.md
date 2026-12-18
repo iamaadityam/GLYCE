@@ -9,6 +9,8 @@ index.html            Main page
 404.html              Not-found page (used by GitHub Pages, Netlify, Vercel, Cloudflare Pages)
 favicon.svg
 robots.txt
+manifest.webmanifest  App name, colours and icons for installing the site as an app
+sw.js                 Service worker: offline support (see "Installable app" below)
 .nojekyll             Tells GitHub Pages to serve files as-is
 assets/
   css/styles.css      All styles
@@ -16,6 +18,7 @@ assets/
   js/checkout.js      Bag and checkout drawer (UI only)
   js/store/           Config, catalog, cart, API client and payment providers
   images/             Product photos
+  icons/              App and home-screen icons, made from images/top.jpg
 docs/PAYMENTS.md      How to turn on Razorpay
 ```
 
@@ -34,6 +37,15 @@ The site root is the repository root, so any static host works with no configura
 - **GitHub Pages**: Settings → Pages → Deploy from branch → `main`, folder `/ (root)`.
 - **Vercel**: Import the repo, framework preset "Other", no build command, output directory `.`.
 - **Netlify / Cloudflare Pages**: no build command, publish directory `/` (or `.`).
+
+## Installable app (PWA)
+
+The site installs as an app ("Install" in Chrome and Edge, "Add to Home Screen" on iPhone and Android) and opens offline after the first visit. `sw.js` keeps the page, its styles and scripts, the product images and the fonts; the page, styles and scripts are always fetched fresh when online. Payments and any API calls are never cached.
+
+- **On every deploy, bump `VERSION` in `sw.js`.** The new worker then stores fresh copies, takes over at once and clears the old ones.
+- If you add a file the page loads at start (a new script module, say), add it to `PRECACHE` in `sw.js` as well.
+- Every path is relative, so the same files work at a domain root (Vercel) and under `/GLYCE/` (GitHub Pages).
+- While editing locally, tick "Update on reload" in DevTools → Application → Service workers, or changes to images can take a second reload to show.
 
 ## Notes
 

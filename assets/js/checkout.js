@@ -35,17 +35,22 @@ function render() {
   if (!busy) placeBtn.textContent = METHODS[method()] && !METHODS[method()].online ? 'Place order' : 'Pay ' + total;
 }
 
+// The bag is modal (see the overlay helper in main.js): the page behind stays put and out of reach, and Back closes it.
 function open() {
+  if (!drawer.hidden) return;
   lastFocus = document.activeElement;
   drawer.hidden = false; scrim.hidden = false;
+  window.glyceOverlay?.open([drawer, scrim], close);
   $('checkout').hidden = false; $('done').hidden = true; $('dTitle').textContent = 'Your bag';
   err.hidden = true;
   render();
   $('close').focus();
 }
 function close() {
-  if (busy) return;
+  if (busy || drawer.hidden) return;
   drawer.hidden = true; scrim.hidden = true;
+  drawer.style.removeProperty('--kb');
+  window.glyceOverlay?.close();
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 }
 
@@ -115,6 +120,22 @@ $('doneClose').addEventListener('click', close);
 $('emptyClose').addEventListener('click', close);
 form.addEventListener('change', e => { if (e.target.name === 'pay') render(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) close(); });
+
+// On-screen keyboard: the drawer is fixed to the layout viewport, which the keyboard doesn't shrink (iOS Safari, Chrome on
+// Android). Pad the drawer's end by the part the keyboard covers so every field and Pay can scroll above it.
+const vv = window.visualViewport;
+if (vv) {
+  const kb = () => {
+    if (drawer.hidden || vv.scale > 1.05) return;
+    const covered = drawer.getBoundingClientRect().bottom - (vv.offsetTop + vv.height);
+    drawer.style.setProperty('--kb', Math.max(0, Math.round(covered)) + 'px');
+  };
+  vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb);
+}
+drawer.addEventListener('focusin', e => {
+  if (!e.target.matches('input:not([type=radio]),textarea') || !matchMedia('(pointer:coarse)').matches) return;
+  setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+});
 
 cart.subscribe(render);
 render();
