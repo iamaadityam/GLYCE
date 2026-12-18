@@ -25,7 +25,7 @@ function render() {
   $('lines').innerHTML = lines.map(l => `
     <div class="line" data-id="${l.id}">
       <img src="${l.product.image}" alt="">
-      <div><strong>${l.product.name}</strong><br>${l.product.variant}<br><span>${formatMoney(l.product.price)}</span><br><button class="rm" type="button" data-act="rm">Remove</button></div>
+      <div><strong>${l.product.name}</strong><br>${l.product.variant}<br><span class="price">${l.product.compareAt > l.product.price ? `<s><span class="vh">Was </span>${formatMoney(l.product.compareAt)}</s> <span class="vh">now </span>` : ''}${formatMoney(l.product.price)}</span><br><button class="rm" type="button" data-act="rm">Remove</button></div>
       <div class="qty"><button type="button" data-act="dec" aria-label="Fewer">−</button><span>${l.qty}</span><button type="button" data-act="inc" aria-label="More">+</button></div>
     </div>`).join('');
   $('empty').hidden = !empty;

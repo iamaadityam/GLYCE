@@ -21,6 +21,11 @@ h1,h2,h3{font-family:var(--display);font-weight:300;line-height:1.1;margin:0;tex
 @media (hover:hover){.btn:hover{color:var(--wh)}.btn:hover::before{transform:none}.btn:hover::after{transform:translateX(4px)}}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:1px solid var(--wh);outline-offset:3px}
 .price{font:300 26px var(--display);letter-spacing:.06em;white-space:nowrap}
+/* A sale: the original price struck through, smaller and grey, before the price paid */
+.price s{font-size:.62em;color:var(--g);text-decoration-thickness:1px;margin-right:.3em;vertical-align:.12em}
+.line .price{font:inherit;letter-spacing:0;color:var(--wh)}.line .price s{font-size:.9em;vertical-align:0}
+/* Read by screen readers only */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,4vw,56px)}
 .sec-head h2{font-size:clamp(26px,3.6vw,46px);font-weight:200}
 .sec-head p{margin:0;color:var(--g);max-width:42ch;font-size:15px}

@@ -70,7 +70,7 @@ The server must:
 Response:
 
 ```json
-{ "orderId": "GLY-1042", "razorpayOrderId": "order_Nx…", "amount": 150000, "currency": "INR" }
+{ "orderId": "GLY-1042", "razorpayOrderId": "order_Nx…", "amount": 209900, "currency": "INR" }
 ```
 
 ### `POST {api.base}/payments/verify`
