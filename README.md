@@ -15,7 +15,7 @@ sw.js                 Service worker: offline support (see "Installable app" bel
 assets/
   css/styles.css      All styles
   js/main.js          Page effects: menu, transitions, gallery, scroll animations
-  js/checkout.js      Bag and checkout drawer (UI only)
+  js/checkout.js      Bag and checkout sheet (UI only)
   js/store/           Config, catalog, cart, API client and payment providers
   images/             Product photos
   icons/              App and home-screen icons, made from images/top.jpg

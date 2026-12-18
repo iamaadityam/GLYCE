@@ -32,7 +32,7 @@ export async function pay({ items, customer, method }) {
       currency: order.currency,
       name: STORE.name,
       description: 'Order ' + order.orderId,
-      prefill: { name: customer.name, contact: '+91' + customer.phone, method },
+      prefill: { name: customer.name, contact: '+91' + customer.phone, email: customer.email || undefined, method },
       notes: { order_id: order.orderId },
       theme: { color: cfg.themeColor },
       handler: resolve,

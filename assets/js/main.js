@@ -48,7 +48,7 @@ const glide=(()=>{const html=document.documentElement;let target=scrollY,cur=scr
     jump(cur);if(cur!==target)raf=requestAnimationFrame(step);else{raf=0;last=0}};
   const to=y=>{if(!raf)cur=scrollY;target=clamp(y);if(!raf)raf=requestAnimationFrame(step)};
   if(!SMOOTH)return y=>scrollTo({top:y,behavior:'smooth'});
-  // Let a scrollable box under the pointer (the bag drawer, say) take the wheel while it still has room to scroll
+  // Let a scrollable box under the pointer (the bag's steps, say) take the wheel while it still has room to scroll
   const inner=(el,dy)=>{for(;el&&el!==document.body&&el!==html;el=el.parentElement){
     if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)&&(dy>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0))return true}return false};
   addEventListener('wheel',e=>{
@@ -140,7 +140,7 @@ const menu=$('menu'),mBtn=$('menuBtn');
 const overlay=(()=>{const html=document.documentElement;let on=false,back=null,sy=0,skip=0;
   const start=e=>{sy=e.touches[0].clientY};
   const guard=e=>{if(e.touches.length>1)return;const y=e.touches[0].clientY,dy=y-sy;sy=y;
-    const s=e.target.closest&&e.target.closest('.mwrap,.drawer');
+    const s=e.target.closest&&e.target.closest('.mwrap,.bmain');
     if(!s||s.scrollHeight<=s.clientHeight+1||(dy>0&&s.scrollTop<=0)||(dy<0&&s.scrollTop+s.clientHeight>=s.scrollHeight-1)){if(e.cancelable)e.preventDefault()}};
   addEventListener('popstate',()=>{if(skip){skip--;return}if(back){const f=back;back=null;f()}});
   return {

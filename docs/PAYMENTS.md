@@ -7,7 +7,7 @@ The storefront is ready for Razorpay. The browser side is written (`assets/js/st
 ```
 assets/js/
   main.js                  Page effects: menu, transitions, gallery, scroll animations
-  checkout.js              Bag and checkout drawer (UI only)
+  checkout.js              Bag and checkout sheet (UI only)
   store/
     config.js              Store settings: payment provider, Razorpay key id, API addresses
     catalog.js             Products and display prices (in paise)
@@ -56,7 +56,7 @@ Request:
 ```json
 {
   "items": [{ "id": "edge-2-liquid-noir", "qty": 1 }],
-  "customer": { "name": "…", "phone": "9876543210", "address": "…", "city": "…", "pin": "560001" },
+  "customer": { "name": "…", "phone": "9876543210", "email": "", "address": "…", "city": "…", "state": "Karnataka", "pin": "560001" },
   "method": "upi"
 }
 ```
@@ -64,6 +64,7 @@ Request:
 The server must:
 
 - **Price the order from its own catalog.** Ignore any price from the browser and look up each `id`. Reject unknown ids, and quantities outside 1–10.
+- Add the delivery charge from its own settings (the storefront shows `deliveryFee` from config.js; keep the two the same). `email` may be empty; the phone number is 10 digits without +91.
 - Save the order as `pending` with your own order id.
 - Create a Razorpay order for the total in paise, with your order id as the `receipt`.
 

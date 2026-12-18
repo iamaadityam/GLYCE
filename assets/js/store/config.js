@@ -7,6 +7,9 @@ export const STORE = {
   locale: 'en-IN',
   maxQty: 10,
 
+  // Delivery charge per order, in paise. 0 shows as "Free". Your server must add the same amount when it prices an order.
+  deliveryFee: 0,
+
   payments: {
     // 'preview': nothing is charged and no order is sent. The checkout only shows what would happen.
     // 'razorpay': UPI and cards go through Razorpay Checkout; orders are created and verified by your server.

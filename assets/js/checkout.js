@@ -1,5 +1,7 @@
-// Bag and checkout drawer. Reads the bag from store/cart.js and hands payment to store/payments.
-// This file is UI only: no prices or payment logic live here.
+// The bag and checkout: a full-screen glass sheet in four steps (bag, delivery, payment, done).
+// UI only. The bag lives in store/cart.js, prices in store/catalog.js, and paying is handed to store/payments, which
+// runs the preview now and Razorpay once config.js and the backend in docs/PAYMENTS.md are set up. Nothing here
+// changes when payments go live.
 import { cart } from './store/cart.js';
 import { product } from './store/catalog.js';
 import { formatMoney } from './store/money.js';
@@ -7,135 +9,294 @@ import { pay, METHODS, isPreview } from './store/payments/index.js';
 import { STORE } from './store/config.js';
 
 const $ = id => document.getElementById(id);
-const drawer = $('drawer'), scrim = $('scrim'), form = $('order'), placeBtn = $('placeBtn'), err = $('oErr');
-let busy = false, lastFocus = null;
+const bag = $('bag'), bmain = $('bmain'), form = $('order'), next = $('bNext'), back = $('bBack'), err = $('oErr');
+const STEPS = ['bag', 'details', 'pay', 'done'];
+let step = 'bag', busy = false, isOpen = false, lastFocus = null, swap = 0;
 
-// Payment choices come from config.js, so turning a method on or off is a config change.
-$('payOpts').innerHTML = STORE.payments.methods.filter(m => METHODS[m]).map((m, i) =>
-  `<label class="pay"><input type="radio" name="pay" value="${m}"${i ? '' : ' checked'}>${METHODS[m].label}<small>${METHODS[m].note}</small></label>`).join('');
+// ---------- Money ----------
+const fee = () => (cart.count() ? STORE.deliveryFee || 0 : 0);
+const listTotal = () => cart.lines().reduce((n, l) => n + (l.product.compareAt || l.product.price) * l.qty, 0);
+const grandTotal = () => cart.total() + fee();
+const priceHtml = (now, was) => '<span class="price">' +
+  (was > now ? `<s><span class="vh">Was </span>${formatMoney(was)}</s> <span class="vh">now </span>` : '') + formatMoney(now) + '</span>';
+const method = () => (bag.querySelector('input[name=pay]:checked') || {}).value;
+
+// ---------- Payment choices (from config.js) ----------
+$('payOpts').insertAdjacentHTML('beforeend', STORE.payments.methods.filter(m => METHODS[m]).map((m, i) =>
+  `<label class="ptile fold"><input type="radio" name="pay" value="${m}"${i ? '' : ' checked'}><strong>${METHODS[m].label}</strong><small>${METHODS[m].note}</small><em>${METHODS[m].online ? 'Pay now' : 'Pay later'}</em></label>`).join(''));
 $('payNote').textContent = isPreview()
-  ? 'Preview checkout. No payment is taken and no order is sent.'
-  : 'Online payments are processed securely by Razorpay.';
+  ? 'Preview checkout: no payment is taken and no order is sent.'
+  : 'Online payments are processed securely by Razorpay. Cash on delivery is paid at your door.';
+$('payProvider').textContent = isPreview() ? 'Preview' : 'Secured by Razorpay';
 
-const method = () => (form.querySelector('input[name=pay]:checked') || {}).value;
-
-function render() {
-  const lines = cart.lines(), empty = !lines.length;
-  $('bagCount').textContent = cart.count();
-  $('lines').innerHTML = lines.map(l => `
-    <div class="line" data-id="${l.id}">
-      <img src="${l.product.image}" alt="">
-      <div><strong>${l.product.name}</strong><br>${l.product.variant}<br><span class="price">${l.product.compareAt > l.product.price ? `<s><span class="vh">Was </span>${formatMoney(l.product.compareAt)}</s> <span class="vh">now </span>` : ''}${formatMoney(l.product.price)}</span><br><button class="rm" type="button" data-act="rm">Remove</button></div>
-      <div class="qty"><button type="button" data-act="dec" aria-label="Fewer">−</button><span>${l.qty}</span><button type="button" data-act="inc" aria-label="More">+</button></div>
+// ---------- Rendering ----------
+function renderBag() {
+  const lines = cart.lines(), n = cart.count();
+  $('bagCount').textContent = n;
+  $('bItems').textContent = n ? n + (n === 1 ? ' item' : ' items') : '';
+  // Keep focus on the button that was pressed when the lines are redrawn
+  const a = document.activeElement, keep = a && a.dataset.act && a.closest('.bline') ? [a.closest('.bline').dataset.id, a.dataset.act] : null;
+  $('lines').innerHTML = lines.map((l, i) => `
+    <div class="bline fold" data-id="${l.id}" style="--i:${i + 1}">
+      <div class="bimg"><img src="${l.product.image}" alt=""></div>
+      <div class="binfo"><strong>${l.product.name}</strong><span>${l.product.variant}${l.product.spec ? ' · ' + l.product.spec : ''}</span></div>
+      ${priceHtml(l.product.price * l.qty, (l.product.compareAt || 0) * l.qty)}
+      <div class="bctl">
+        <div class="qty" role="group" aria-label="Quantity"><button type="button" data-act="dec" aria-label="One fewer"${l.qty <= 1 ? ' disabled' : ''}>−</button><output aria-live="polite">${l.qty}</output><button type="button" data-act="inc" aria-label="One more"${l.qty >= STORE.maxQty ? ' disabled' : ''}>+</button></div>
+        <button class="rm" type="button" data-act="rm">Remove</button>
+      </div>
     </div>`).join('');
-  $('empty').hidden = !empty;
-  form.hidden = empty;
-  const total = formatMoney(cart.total());
-  $('total').textContent = total;
-  if (!busy) placeBtn.textContent = METHODS[method()] && !METHODS[method()].online ? 'Place order' : 'Pay ' + total;
+  $('empty').hidden = !!lines.length;
+  if (keep) {
+    const b = $('lines').querySelector(`.bline[data-id="${keep[0]}"] [data-act="${keep[1]}"]`);
+    (b && !b.disabled ? b : $('bclose')).focus({ preventScroll: true });
+  }
 }
 
-// The bag is modal (see the overlay helper in main.js): the page behind stays put and out of reach, and Back closes it.
-function open() {
-  if (!drawer.hidden) return;
-  lastFocus = document.activeElement;
-  drawer.hidden = false; scrim.hidden = false;
-  window.glyceOverlay?.open([drawer, scrim], close);
-  $('checkout').hidden = false; $('done').hidden = true; $('dTitle').textContent = 'Your bag';
-  err.hidden = true;
-  render();
-  $('close').focus();
-}
-function close() {
-  if (busy || drawer.hidden) return;
-  drawer.hidden = true; scrim.hidden = true;
-  drawer.style.removeProperty('--kb');
-  window.glyceOverlay?.close();
-  if (lastFocus) lastFocus.focus({ preventScroll: true });
+function renderSummary() {
+  const list = listTotal(), saved = list - cart.total();
+  $('sSub').textContent = formatMoney(list);
+  $('sSave').textContent = formatMoney(saved);
+  $('sSave').parentElement.hidden = saved <= 0;
+  $('sShip').textContent = fee() ? formatMoney(fee()) : 'Free';
+  $('total').textContent = formatMoney(grandTotal());
+  renderCta();
 }
 
-function readCustomer() {
-  const v = id => $(id).value.trim();
-  const phone = v('fPhone').replace(/\D/g, '').slice(-10);
-  const c = { name: v('fName'), phone, address: v('fAddr'), city: v('fCity'), pin: v('fPin') };
-  let msg = '';
-  if (!c.name) msg = 'Enter your name.';
-  else if (!/^[6-9]\d{9}$/.test(phone)) msg = 'Enter a valid 10-digit mobile number.';
-  else if (!c.address || !c.city) msg = 'Enter your full address and city.';
-  else if (!/^\d{6}$/.test(c.pin)) msg = 'Enter a 6-digit PIN code.';
-  return { customer: c, msg };
+function renderCta() {
+  if (busy) return;
+  const empty = !cart.count();
+  next.disabled = empty && step !== 'done';
+  // The amount drops out of "Place order" on the narrowest phones (the total sits just above the button)
+  next.innerHTML = step === 'bag' ? 'Checkout'
+    : step === 'details' ? 'Continue'
+    : METHODS[method()] && !METHODS[method()].online ? 'Place order<span class="ctap">&nbsp;· ' + formatMoney(grandTotal()) + '</span>'
+    : 'Pay ' + formatMoney(grandTotal());
+  back.hidden = step !== 'details' && step !== 'pay';
+}
+
+function renderShipTo() {
+  const c = readCustomer();
+  $('shipTo').innerHTML = '<b>Deliver to</b><p></p><button class="rm" type="button" data-goto="details">Edit</button>';
+  $('shipTo').querySelector('p').textContent =
+    `${c.name} · +91 ${c.phone}\n${c.address}, ${c.city}, ${c.state} ${c.pin}`;
+  $('shipTo').querySelector('p').style.whiteSpace = 'pre-line';
+}
+
+// ---------- Steps ----------
+// Each step's rows fold in one after another; between steps the old rows fold away first.
+async function show(s) {
+  const my = ++swap, from = bag.querySelector('.bstep.on');
+  if (from && isOpen && from.dataset.step !== s) {
+    from.classList.remove('on');
+    await new Promise(r => setTimeout(r, 200));
+    if (my !== swap) return;
+  }
+  step = s;
+  bag.dataset.step = s;
+  bag.querySelectorAll('.bstep').forEach(el => { el.hidden = el.dataset.step !== s; el.classList.remove('on'); });
+  const el = bag.querySelector(`.bstep[data-step="${s}"]`);
+  [...el.querySelectorAll('.fold')].forEach((f, i) => { if (!f.classList.contains('bline')) f.style.setProperty('--i', i); });
+  if (s === 'pay') renderShipTo();
+  const at = STEPS.indexOf(s);
+  $('steps').querySelectorAll('li').forEach(li => {
+    const i = STEPS.indexOf(li.dataset.s);
+    li.classList.toggle('on', i === at); li.classList.toggle('past', i < at);
+    if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  showError('');
+  bmain.scrollTop = 0;
+  el.offsetWidth;
+  el.classList.add('on');
+  renderCta();
 }
 
 function showError(msg) { err.textContent = msg; err.hidden = !msg; }
 
-function setBusy(on) {
-  busy = on;
-  placeBtn.disabled = on;
-  form.querySelectorAll('input,textarea').forEach(el => { el.disabled = on; });
-  if (on) placeBtn.textContent = 'Processing…'; else render();
+// ---------- Open and close ----------
+// Same stairs as the menu; the content waits for the panes (--d0) on the way in.
+function sizeSheet() { bag.style.setProperty('--mw', bag.clientWidth + 'px'); bag.style.setProperty('--mh', bag.clientHeight + 'px'); }
+addEventListener('resize', () => { if (isOpen) sizeSheet(); });
+
+function open(at = 'bag') {
+  if (isOpen) { show(at); return; }
+  isOpen = true;
+  lastFocus = document.activeElement;
+  sizeSheet();
+  bag.style.setProperty('--d0', '.45s');
+  show(at);
+  bag.classList.add('open');
+  bag.setAttribute('aria-hidden', 'false');
+  $('cartBtn').setAttribute('aria-expanded', 'true');
+  window.glyceOverlay?.open([bag], close);
+  setTimeout(() => bag.style.setProperty('--d0', '0s'), 1100);
+  setTimeout(() => { if (isOpen) $('bclose').focus({ preventScroll: true }); }, 450);
 }
 
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (busy || !cart.count()) return;
-  const { customer, msg } = readCustomer();
-  showError(msg);
-  if (msg) return;
+function close() {
+  if (busy || !isOpen) return;
+  isOpen = false;
+  bag.classList.remove('open');
+  bag.setAttribute('aria-hidden', 'true');
+  bag.style.removeProperty('--kb');
+  $('cartBtn').setAttribute('aria-expanded', 'false');
+  window.glyceOverlay?.close();
+  // After an order, the next visit starts at the bag
+  if (step === 'done') setTimeout(() => { if (!isOpen) show('bag'); }, 700);
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+}
 
-  const m = method(), summary = cart.lines().map(l => l.qty + ' × ' + l.product.name + ' in ' + l.product.variant).join(', ');
-  const total = formatMoney(cart.total());
+// ---------- Delivery details ----------
+const FIELDS = { name: 'fName', phone: 'fPhone', email: 'fEmail', address: 'fAddr', city: 'fCity', pin: 'fPin', state: 'fState' };
+const digits = v => v.replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
+const RULES = {
+  name: v => v.trim().length >= 2 || 'Enter your full name.',
+  phone: v => /^[6-9]\d{9}$/.test(digits(v)) || 'Enter a 10-digit mobile number.',
+  email: v => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'Check your email address.',
+  address: v => v.trim().length >= 6 || 'Enter your house, street and area.',
+  city: v => v.trim().length >= 2 || 'Enter your city.',
+  pin: v => /^[1-9]\d{5}$/.test(v.trim()) || 'Enter a 6-digit PIN code.',
+  state: v => !!v || 'Choose your state.',
+};
+
+// Remembered for this browser session only, so a reload or a second order doesn't mean typing it all again
+const DETAILS = 'glyce.details.v1';
+try {
+  const saved = JSON.parse(sessionStorage.getItem(DETAILS) || '{}');
+  for (const k in FIELDS) if (typeof saved[k] === 'string') $(FIELDS[k]).value = saved[k];
+} catch { /* nothing saved */ }
+const remember = () => {
+  try { sessionStorage.setItem(DETAILS, JSON.stringify(Object.fromEntries(Object.entries(FIELDS).map(([k, id]) => [k, $(id).value])))); } catch { /* storage off */ }
+};
+
+function check(key, reveal) {
+  const el = $(FIELDS[key]), r = RULES[key](el.value), bad = r !== true;
+  if (reveal || el.getAttribute('aria-invalid') === 'true') {
+    el.setAttribute('aria-invalid', bad);
+    el.closest('.f').querySelector('.ferr').textContent = bad ? r : '';
+  }
+  return !bad;
+}
+for (const [key, id] of Object.entries(FIELDS)) {
+  const el = $(id);
+  el.addEventListener('blur', () => { if (el.value) check(key, true); });
+  el.addEventListener('input', () => {
+    if (key === 'pin') el.value = el.value.replace(/\D/g, '').slice(0, 6);
+    check(key, false);
+    remember();
+  });
+  el.addEventListener('change', () => { check(key, false); remember(); });
+}
+
+function readCustomer() {
+  const v = k => $(FIELDS[k]).value.trim();
+  return { name: v('name'), phone: digits(v('phone')), email: v('email'), address: v('address'), city: v('city'), state: v('state'), pin: v('pin') };
+}
+
+function detailsOk() {
+  let first = null;
+  for (const key in FIELDS) if (!check(key, true) && !first) first = $(FIELDS[key]);
+  if (first) { first.focus(); return false; }
+  return true;
+}
+
+// ---------- Paying ----------
+function setBusy(on) {
+  busy = on;
+  next.disabled = on; back.disabled = on; $('bclose').disabled = on;
+  bag.querySelectorAll('input,textarea,select,.qty button,.rm').forEach(el => { el.disabled = on; });
+  if (on) next.textContent = 'Processing…'; else { renderBag(); renderCta(); }
+}
+
+async function placeOrder() {
+  if (busy || !cart.count()) return;
+  if (!detailsOk()) { show('details'); return; }
+  const m = method(), customer = readCustomer();
+  const lines = cart.lines(), total = formatMoney(grandTotal());
+  showError('');
   setBusy(true);
   try {
+    // The server prices the order itself: only ids, quantities and the delivery details go out
     const res = await pay({ items: cart.items(), customer, method: m });
     if (res.status === 'cancelled') { showError('Payment cancelled. Your bag is still here.'); return; }
+    const paid = res.status === 'paid';
+    $('doneTitle').textContent = paid ? 'Payment received' : 'Order placed';
+    $('doneMsg').textContent = `Thank you, ${customer.name.split(' ')[0]}. ` +
+      (paid ? 'Your order is paid and on its way to being packed.' : 'You pay ' + total + ' in cash when it arrives.') +
+      (isPreview() ? ' This is a preview, so no order was sent.' : '');
+    const rows = [
+      ['Order', res.orderId],
+      ['Items', lines.map(l => l.qty + ' × ' + l.product.name + ', ' + l.product.variant).join('\n')],
+      ['Total', total + (paid ? ', paid by ' + METHODS[m].paidBy : ', cash on delivery')],
+      ['Deliver to', `${customer.name}\n${customer.address}, ${customer.city}, ${customer.state} ${customer.pin}\n+91 ${customer.phone}`],
+    ];
+    $('receipt').innerHTML = rows.map(() => '<div><dt></dt><dd></dd></div>').join('');
+    $('receipt').querySelectorAll('div').forEach((d, i) => {
+      d.querySelector('dt').textContent = rows[i][0];
+      const dd = d.querySelector('dd'); dd.textContent = rows[i][1]; dd.style.whiteSpace = 'pre-line';
+    });
     cart.clear();
-    $('checkout').hidden = true; $('done').hidden = false; $('dTitle').textContent = 'Thank you';
-    $('doneTitle').textContent = res.status === 'paid' ? 'Payment received.' : 'Order placed.';
-    $('doneMsg').textContent = summary + ', ' + total + (res.status === 'paid' ? ', paid by ' + METHODS[m].paidBy : ', cash on delivery') + '. Order ' + res.orderId + '.' + (isPreview() ? ' This is a preview, so no order was sent.' : '');
-    $('doneClose').focus();
+    show('done');
+    $('doneClose').focus({ preventScroll: true });
   } catch (x) {
     showError(x.message || 'Something went wrong. You have not been charged.');
   } finally {
     setBusy(false);
   }
+}
+
+// ---------- Wiring ----------
+next.addEventListener('click', () => {
+  if (step === 'bag') show('details');
+  else if (step === 'details') { if (detailsOk()) show('pay'); }
+  else if (step === 'pay') placeOrder();
 });
+form.addEventListener('submit', e => { e.preventDefault(); if (detailsOk()) show('pay'); });
+back.addEventListener('click', () => show(step === 'pay' ? 'details' : 'bag'));
+bag.addEventListener('change', e => { if (e.target.name === 'pay') renderCta(); });
+bag.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
 
 $('lines').addEventListener('click', e => {
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  const id = b.closest('.line').dataset.id, it = cart.items().find(i => i.id === id);
+  const b = e.target.closest('button[data-act]'); if (!b || busy) return;
+  const id = b.closest('.bline').dataset.id, it = cart.items().find(i => i.id === id);
   if (!it) return;
   if (b.dataset.act === 'rm') cart.remove(id);
-  else cart.setQty(id, Math.max(1, it.qty + (b.dataset.act === 'inc' ? 1 : -1)));
+  else cart.setQty(id, it.qty + (b.dataset.act === 'inc' ? 1 : -1) || 1);
 });
 
 document.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
   const id = b.dataset.buy;
   if (product(id) && !cart.items().some(i => i.id === id)) cart.add(id, 1);
-  open();
+  open('bag');
 }));
-$('cartBtn').addEventListener('click', open);
-$('close').addEventListener('click', close);
-scrim.addEventListener('click', close);
+$('cartBtn').setAttribute('aria-controls', 'bag');
+$('cartBtn').setAttribute('aria-expanded', 'false');
+$('cartBtn').addEventListener('click', () => open());
+$('bclose').addEventListener('click', close);
 $('doneClose').addEventListener('click', close);
-$('emptyClose').addEventListener('click', close);
-form.addEventListener('change', e => { if (e.target.name === 'pay') render(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) close(); });
+$('emptyShop').addEventListener('click', () => {
+  close();
+  setTimeout(() => $('product').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }), 500);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) close(); });
 
-// On-screen keyboard: the drawer is fixed to the layout viewport, which the keyboard doesn't shrink (iOS Safari, Chrome on
-// Android). Pad the drawer's end by the part the keyboard covers so every field and Pay can scroll above it.
+// On-screen keyboard: the sheet is fixed to the layout viewport, which the keyboard doesn't shrink (iOS Safari, Chrome
+// on Android). Lift the sheet's bottom edge above the keyboard so the field being typed in and the summary bar stay visible.
 const vv = window.visualViewport;
 if (vv) {
   const kb = () => {
-    if (drawer.hidden || vv.scale > 1.05) return;
-    const covered = drawer.getBoundingClientRect().bottom - (vv.offsetTop + vv.height);
-    drawer.style.setProperty('--kb', Math.max(0, Math.round(covered)) + 'px');
+    if (!isOpen || vv.scale > 1.05) return;
+    const covered = bag.getBoundingClientRect().bottom - (vv.offsetTop + vv.height);
+    bag.style.setProperty('--kb', Math.max(0, Math.round(covered)) + 'px');
   };
   vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb);
 }
-drawer.addEventListener('focusin', e => {
-  if (!e.target.matches('input:not([type=radio]),textarea') || !matchMedia('(pointer:coarse)').matches) return;
+bag.addEventListener('focusin', e => {
+  if (!e.target.matches('input:not([type=radio]),textarea,select') || !matchMedia('(pointer:coarse)').matches) return;
   setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
 });
 
-cart.subscribe(render);
-render();
+cart.subscribe(() => { renderBag(); renderSummary(); });
+renderBag();
+renderSummary();
+show('bag');

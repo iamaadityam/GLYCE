@@ -201,29 +201,76 @@
 </footer>
 
 <div class="pxc glassfx" id="pxc" aria-hidden="true"></div>
-<div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
-  <div class="dtop"><h2 id="dTitle">Your bag</h2><button class="x" id="close" aria-label="Close">×</button></div>
-  <div id="checkout">
-    <div id="lines"></div>
-    <div class="empty" id="empty" hidden><p>Your bag is empty.</p><button class="btn" type="button" id="emptyClose">Keep shopping</button></div>
-    <form id="order" novalidate>
-      <label>Full name<input id="fName" autocomplete="name"></label>
-      <label>Phone<input id="fPhone" inputmode="tel" autocomplete="tel"></label>
-      <label>Address<textarea id="fAddr" rows="2" autocomplete="street-address"></textarea></label>
-      <div class="two"><label>City<input id="fCity" autocomplete="address-level2"></label><label>PIN code<input id="fPin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div>
-      <fieldset><legend>Payment</legend><div id="payOpts"></div></fieldset>
-      <div class="tot"><span>Total</span><span id="total"></span></div>
+<!-- The bag and checkout: a full-screen sheet of the same glass panes as the menu. Steps: bag, delivery, payment, done.
+     checkout.js runs it; payment itself goes through store/payments (preview now, Razorpay later). -->
+<div class="bag" id="bag" role="dialog" aria-modal="true" aria-labelledby="bTitle" aria-hidden="true">
+  <div class="stairs"><i style="--o:4;--c:0"></i><i style="--o:3;--c:1"></i><i style="--o:2;--c:2"></i><i style="--o:1;--c:3"></i><i style="--o:0;--c:4"></i></div>
+  <div class="bwrap" id="bwrap">
+    <div class="btop">
+      <span class="logo">GLYCE</span>
+      <ol class="steps" id="steps" aria-label="Checkout steps">
+        <li data-s="bag"><b>01</b><span>Bag</span></li>
+        <li data-s="details"><b>02</b><span>Delivery</span></li>
+        <li data-s="pay"><b>03</b><span>Payment</span></li>
+      </ol>
+      <button class="mclose" id="bclose" type="button" aria-label="Close bag"><svg width="40" height="40" viewBox="0 0 68 68" aria-hidden="true"><path d="M1.5 1.5l65 65M66.5 1.5l-65 65" stroke="currentColor" stroke-width="3"/></svg></button>
+    </div>
+
+    <div class="bmain" id="bmain">
+      <section class="bstep" data-step="bag">
+        <h2 class="bh fold" id="bTitle"><span>Your bag</span><small id="bItems"></small></h2>
+        <div class="blines" id="lines"></div>
+        <div class="bempty fold" id="empty" hidden>
+          <p>Nothing on the glass yet.</p>
+          <button class="btn" type="button" id="emptyShop">Shop Edge 2.0</button>
+        </div>
+      </section>
+
+      <form class="bstep" data-step="details" id="order" novalidate hidden>
+        <h2 class="bh fold"><span>Delivery</span><small>Cash on delivery across India</small></h2>
+        <div class="fgrid">
+          <label class="f fold full"><span>Full name</span><input id="fName" name="name" autocomplete="name" required><em class="ferr"></em></label>
+          <label class="f fold"><span>Mobile</span><span class="pre"><i>+91</i><input id="fPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" required></span><em class="ferr"></em></label>
+          <label class="f fold"><span>Email <small>optional, for your receipt</small></span><input id="fEmail" name="email" type="email" autocomplete="email"><em class="ferr"></em></label>
+          <label class="f fold full"><span>Address</span><textarea id="fAddr" name="address" rows="2" autocomplete="street-address" placeholder="House, street, area" required></textarea><em class="ferr"></em></label>
+          <label class="f fold"><span>City</span><input id="fCity" name="city" autocomplete="address-level2" required><em class="ferr"></em></label>
+          <label class="f fold"><span>PIN code</span><input id="fPin" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" required><em class="ferr"></em></label>
+          <label class="f fold full"><span>State</span><select id="fState" name="state" autocomplete="address-level1" required><option value="">Choose your state</option><option>Andaman and Nicobar Islands</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chandigarh</option><option>Chhattisgarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jammu and Kashmir</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Ladakh</option><option>Lakshadweep</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Puducherry</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option></select><em class="ferr"></em></label>
+        </div>
+        <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+      </form>
+
+      <section class="bstep" data-step="pay" hidden>
+        <h2 class="bh fold"><span>Payment</span><small id="payProvider"></small></h2>
+        <div class="shipto fold" id="shipTo"></div>
+        <fieldset class="paygrid" id="payOpts"><legend class="vh">Payment method</legend></fieldset>
+        <p class="bnote fold" id="payNote"></p>
+      </section>
+
+      <section class="bstep" data-step="done" id="done" hidden>
+        <h2 class="bh fold"><span id="doneTitle">Order placed</span></h2>
+        <p class="donemsg fold" id="doneMsg"></p>
+        <dl class="receipt fold" id="receipt"></dl>
+        <button class="btn fold" type="button" id="doneClose">Back to the shop</button>
+      </section>
+    </div>
+
+    <aside class="bside" id="bside" aria-label="Order summary">
+      <dl class="sum">
+        <div class="s-sub"><dt>Subtotal</dt><dd id="sSub"></dd></div>
+        <div class="s-save"><dt>You save</dt><dd id="sSave"></dd></div>
+        <div class="s-ship"><dt>Delivery</dt><dd id="sShip"></dd></div>
+        <div class="s-tot"><dt>Total</dt><dd id="total"></dd></div>
+      </dl>
       <p class="err" id="oErr" role="alert" hidden></p>
-      <button class="btn" type="submit" id="placeBtn">Pay</button>
-      <p class="note" id="payNote"></p>
-    </form>
+      <div class="bctas">
+        <button class="bback" type="button" id="bBack" hidden>Back</button>
+        <button class="btn" type="button" id="bNext">Checkout</button>
+      </div>
+      <p class="bfine">UPI, cards or cash on delivery · Foam-protected packing</p>
+    </aside>
   </div>
-  <div class="done" id="done" hidden>
-    <h2 id="doneTitle">Order placed.</h2><p id="doneMsg"></p>
-    <button class="btn" id="doneClose">Back to the shop</button>
-  </div>
-</aside>
+</div>
 
 </body>
 </html>
