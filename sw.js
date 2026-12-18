@@ -9,7 +9,7 @@
      the files below and assets/ (an /api on the same domain, say).
    Paths are relative to this file, so it runs unchanged at a domain root (Vercel) or under /GLYCE/ (GitHub Pages).
    Bump VERSION on every deploy: the new worker precaches fresh copies, takes over at once and deletes the old cache. */
-const VERSION = '3';
+const VERSION = '7';
 const CACHE = 'glyce-v' + VERSION;
 const ROOT = new URL('./', self.location).href;           // https://<user>.github.io/GLYCE/ or https://<site>/
 const at = path => new URL(path, ROOT).href;

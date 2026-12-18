@@ -130,7 +130,7 @@ async function go(hash){
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));menu.classList.remove('instant');
   await pixels(pxc,tileCols(),'out',true);pxc.style.pointerEvents='none';going=false;
 }
-const links=[['Shop','#shop','Glass mousepads','GLASS MOUSEPADS'],['Edge 2.0','#product','Liquid Noir, ₹2,099','EDGE 2.0  ·  LIQUID NOIR'],['Why glass','#why','Glide that never wears in','SAME GLIDE EVERY DAY'],['FAQ','#faq','Care, payment, warranty','QUESTIONS ANSWERED'],['Contact','#contact','Instagram, email, WhatsApp','SAY HELLO']];
+const links=[['Buy now','#buy','Edge 2.0 in Liquid Noir, ₹2,099','EDGE 2.0  ·  LIQUID NOIR'],['Anatomy','#specs','Glass, print and base','LAYER BY LAYER'],['Why glass','#why','Glide that never wears in','SAME GLIDE EVERY DAY'],['FAQ','#faq','Care, payment, warranty','QUESTIONS ANSWERED'],['Contact','#contact','Instagram, email, WhatsApp','SAY HELLO']];
 const rep=s=>Array(4).fill('<span>'+s+'</span><img src="assets/images/top.jpg" alt="">').join('');
 $('mlinks').innerHTML=links.map(([l,h,s,loop],i)=>'<div class="ml"><a href="'+h+'" style="--i:'+i+'"><span>'+l+'</span><small>'+s+'</small><div class="sl" aria-hidden="true"><div class="loop">'+rep(loop)+'</div><div class="loop">'+rep(loop)+'</div></div></a></div>').join('');
 const menu=$('menu'),mBtn=$('menuBtn');
@@ -185,25 +185,29 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
   const c=!!b.dataset.care;$('mainImg').hidden=c;$('care').hidden=!c;if(!c){$('mainImg').src=b.dataset.src;$('mainImg').alt=b.dataset.alt;try{await $('mainImg').decode()}catch(e){}}
   await pixels(g,12,'out');swapping=false;
 }));
-// Custom scrollbar. Sizes are measured only when the page or window changes size; scrolling just moves two layers
-// (the thumb, and the print inside it the opposite way), so it costs no layout or repaint. Drags are applied once per frame.
-(()=>{const bar=$('sbar'),mq=matchMedia('(hover:hover) and (pointer:fine)');
- const init=()=>{if(!mq.matches||bar._on)return;bar._on=1;
+// Custom scrollbar, for the page (box null) or a scrolling box such as the checkout's steps (checkout.js calls it as
+// glyceScrollbar). Sizes are measured only when something changes size; scrolling just moves two layers (the thumb, and
+// the print inside it the opposite way), so it costs no layout or repaint. Drags are applied once per frame.
+const fineMq=matchMedia('(hover:hover) and (pointer:fine)');
+function glassBar(bar,box){
+ const init=()=>{if(!fineMq.matches||bar._on)return;bar._on=1;
   const th=bar.querySelector('i'),pr=bar.querySelector('span'),html=document.documentElement;
-  const jump=y=>{html.style.scrollBehavior='auto';scrollTo(0,y);html.style.scrollBehavior=''};
+  const pos=()=>box?box.scrollTop:scrollY,view=()=>box?box.clientHeight:innerHeight,full=()=>box?box.scrollHeight:html.scrollHeight;
+  const jump=y=>{if(box){box.scrollTop=y;return}html.style.scrollBehavior='auto';scrollTo(0,y);html.style.scrollBehavior=''};
   let H=0,T=0,M=0,y=-1,raf=0,mraf=0;
-  const place=()=>{raf=0;const f=M>0?Math.min(1,Math.max(0,scrollY/M)):0,ny=Math.round((H-T)*f*2)/2;if(ny===y)return;y=ny;
+  const place=()=>{raf=0;const f=M>0?Math.min(1,Math.max(0,pos()/M)):0,ny=Math.round((H-T)*f*2)/2;if(ny===y)return;y=ny;
     th.style.transform='translate3d(0,'+y+'px,0)';pr.style.transform='translate3d(0,'+(-y)+'px,0)'};
-  const measure=()=>{mraf=0;H=bar.clientHeight;const sh=html.scrollHeight;M=sh-innerHeight;
-    const nt=Math.max(48,Math.round(H*innerHeight/sh));if(nt!==T){T=nt;th.style.height=T+'px'}y=-1;place()};
-  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(place)},{passive:true});
+  const measure=()=>{mraf=0;H=bar.clientHeight;const sh=full(),vh=view();M=sh-vh;bar.classList.toggle('idle',M<=1);
+    const nt=Math.max(48,Math.round(H*vh/Math.max(sh,1)));if(nt!==T){T=nt;th.style.height=T+'px'}y=-1;place()};
+  (box||window).addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(place)},{passive:true});
   const qm=()=>{if(!mraf)mraf=requestAnimationFrame(measure)};
-  addEventListener('resize',qm);new ResizeObserver(qm).observe(document.body);measure();
+  addEventListener('resize',qm);const ro=new ResizeObserver(qm);
+  if(box){ro.observe(box);[...box.children].forEach(c=>ro.observe(c))}else ro.observe(document.body);measure();
   let want=null,draf=0;
   const to=v=>{want=v;if(!draf)draf=requestAnimationFrame(()=>{draf=0;jump(want)})};
   bar.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;e.preventDefault();
-    const r=bar.getBoundingClientRect();let s0=scrollY;
+    const r=bar.getBoundingClientRect();let s0=pos();
     if(!th.contains(e.target)){s0=Math.min(M,Math.max(0,(e.clientY-r.top-T/2)/(H-T)*M));jump(s0)}
     const y0=e.clientY;bar.classList.add('drag');bar.setPointerCapture(e.pointerId);
     const mv=ev=>to(s0+(ev.clientY-y0)*M/(H-T));
@@ -211,10 +215,10 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
   });
  };
- init();if(mq.addEventListener)mq.addEventListener('change',init);
-})();
+ init();if(fineMq.addEventListener)fineMq.addEventListener('change',init);
+}
+glassBar($('sbar'),null);window.glyceScrollbar=glassBar;
 document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.closest('.ml'))return;a.addEventListener('click',e=>{const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();go(h)})});
-$('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('nEmail').value.trim());const m=$('nMsg');m.hidden=false;m.style.color=ok?'#cfcfcf':'#ff8a8a';m.textContent=ok?"You're on the list for the next drop.":'Enter a valid email address.';if(ok)$('nEmail').value=''});
 // Scroll reveals for the lower half: each group animates once as it comes into view, its items staggered.
 (()=>{
   if(still||!('IntersectionObserver' in window))return;
@@ -224,7 +228,6 @@ $('notify').addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\
   const groups=[
     ['.specbar .wrap',':scope>div','rv rv-ll',70,'rv'],
     ['.icons.big',':scope>li','rv',50],
-    ['#shop .grid',':scope>.card','rv-tilt',110],
     ['.gallery .main',null,'rv-tilt',0],
     ['.thumbs',':scope>button','rv',60],
     ['.info',':scope>:not(h2):not(.specs)','rv',50],

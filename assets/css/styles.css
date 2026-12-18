@@ -118,36 +118,15 @@ header{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-fil
 .specbar span{color:var(--g);font-size:14px}
 @media(max-width:760px){.specbar .wrap{grid-template-columns:1fr 1fr}.specbar div div:nth-child(3){border-left:0;padding-left:0}.specbar div div:nth-child(n+3){border-top:1px solid var(--hair)}}
 
-/* Shop */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
-.card{display:grid;gap:16px;text-decoration:none;color:inherit}
-.card .ph{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:3px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--hair2)}
-.card .ph img{position:absolute;width:68%;height:68%;object-fit:contain;border-radius:3%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 30px 50px rgba(0,0,0,.7);transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);transform:perspective(1200px) rotateX(18deg) rotateZ(-8deg)}
-.card .ph img+img{opacity:0}
-.card:focus-visible .ph img+img{opacity:1}
-@media (hover:hover){.card:hover .ph img+img{opacity:1}.card:hover .ph img:first-child{opacity:0}
-.card:hover .ph img{transform:perspective(1200px) rotateX(30deg) rotateZ(-14deg) translateY(-6px)}}
-.tag{position:absolute;top:12px;left:12px;background:var(--wh);color:var(--bk);font:400 10px var(--display);letter-spacing:.16em;text-transform:uppercase;padding:5px 10px;border-radius:2px}
-.tag.o{background:transparent;color:var(--wh);box-shadow:inset 0 0 0 1px var(--edge)}
-.card .meta{display:flex;justify-content:space-between;gap:12px;align-items:start}
-.card h3{font-size:17px;letter-spacing:.1em}
-.card .meta p{margin:4px 0 0;color:var(--g);font-size:14px}
-.card .meta .price{font-size:18px}
-.ghost{width:68%;aspect-ratio:1;border:2px dotted rgba(255,255,255,.3);border-radius:3%;display:grid;place-items:center;color:var(--g);font:300 13px var(--display);letter-spacing:.3em}
-.notify{display:flex;gap:8px;flex-wrap:wrap}
-.notify input{flex:1 1 160px}
-.msg{font-size:14px;margin:0;width:100%}
+/* Forms */
 input,textarea,select{font:16px Inter,sans-serif;padding:12px 14px;border:0;border-radius:2px;box-shadow:inset 0 0 0 1px var(--hair2);background:rgba(255,255,255,.03);color:var(--wh);width:100%}
 input::placeholder,textarea::placeholder{color:var(--g2)}
 input:focus,textarea:focus,select:focus{outline:0;box-shadow:inset 0 0 0 1px var(--wh)}
-@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
 
 /* Product */
 .prod{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 .gallery .main{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:3px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--hair2)}
-.gallery .main::after,.card .ph::after{content:"";position:absolute;inset:14px;pointer-events:none;--k:rgba(255,255,255,.55);background:linear-gradient(var(--k),var(--k)) top left/18px 1px,linear-gradient(var(--k),var(--k)) top left/1px 18px,linear-gradient(var(--k),var(--k)) top right/18px 1px,linear-gradient(var(--k),var(--k)) top right/1px 18px,linear-gradient(var(--k),var(--k)) bottom left/18px 1px,linear-gradient(var(--k),var(--k)) bottom left/1px 18px,linear-gradient(var(--k),var(--k)) bottom right/18px 1px,linear-gradient(var(--k),var(--k)) bottom right/1px 18px;background-repeat:no-repeat}
-.card .ph::after{inset:10px}
+.gallery .main::after{content:"";position:absolute;inset:14px;pointer-events:none;--k:rgba(255,255,255,.55);background:linear-gradient(var(--k),var(--k)) top left/18px 1px,linear-gradient(var(--k),var(--k)) top left/1px 18px,linear-gradient(var(--k),var(--k)) top right/18px 1px,linear-gradient(var(--k),var(--k)) top right/1px 18px,linear-gradient(var(--k),var(--k)) bottom left/18px 1px,linear-gradient(var(--k),var(--k)) bottom left/1px 18px,linear-gradient(var(--k),var(--k)) bottom right/18px 1px,linear-gradient(var(--k),var(--k)) bottom right/1px 18px;background-repeat:no-repeat}
 .gallery .main img{width:78%;height:78%;object-fit:contain;border-radius:3%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 40px 70px rgba(0,0,0,.7)}
 .thumbs{display:flex;gap:10px;margin-top:10px}
 .thumbs button{width:80px;aspect-ratio:1;padding:8px;border:0;border-radius:3px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer}
@@ -305,8 +284,8 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 /* Product glass settles from a slight tilt, like the hero pad, then a faint glint crosses it */
 .rv-tilt{opacity:0;transform:perspective(1600px) translateY(20px) rotateX(16deg) scale(.98);transform-origin:50% 100%}
 .rv-tilt.in{opacity:1;transform:none;transition:opacity 1s cubic-bezier(.25,.1,.25,1) var(--d,0s),transform 1.5s var(--glide) var(--d,0s)}
-.card .ph::before,.gallery .main::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.1) 49%,rgba(255,255,255,.03) 54%,transparent 62%);transform:translateX(-130%)}
-.rv-tilt.in .ph::before,.rv-tilt.in.main::before{animation:glint 1.8s cubic-bezier(.45,0,.2,1) calc(var(--d,0s) + .5s) both}
+.gallery .main::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.1) 49%,rgba(255,255,255,.03) 54%,transparent 62%);transform:translateX(-130%)}
+.rv-tilt.in.main::before{animation:glint 1.8s cubic-bezier(.45,0,.2,1) calc(var(--d,0s) + .5s) both}
 @keyframes glint{to{transform:translateX(130%)}}
 /* Menu at a calmer scale: smaller close mark, links in a column no wider than the site's content */
 .mclose svg{width:24px;height:24px}
@@ -329,13 +308,12 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 @media(max-width:760px){
   .callouts li{transform:translateY(calc((1 - var(--k,0)) * 16px))}
   .icons.big{gap:18px 8px}.icons.big span{font-size:10.5px;letter-spacing:.04em;white-space:nowrap}
-  .tag,.thumbs .ct{font-size:11px}
+  .thumbs .ct{font-size:11px}
   .ml a{padding:.3em 0}
 }
 @media(max-width:1100px){.specs div{grid-template-columns:7em 1fr}}
 /* Comfortable finger targets */
 .hd .logo{padding-block:12px;margin-block:-12px}
-.notify input{min-height:48px}
 @media (pointer:coarse){footer ul{gap:0}footer li{min-height:44px;display:flex;align-items:center}footer li a{align-self:stretch;display:flex;align-items:center}}
 /* Touch: the same flat fills while the finger is down, gone when it lifts; no hover marquee in the menu */
 @media (hover:none){
@@ -432,8 +410,6 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 .qty output{min-width:28px;text-align:center;font:400 15px var(--display)}
 .rm{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;font:400 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--g);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 @media (hover:hover){.rm:hover{color:var(--wh)}.qty button:not(:disabled):hover{background:rgba(255,255,255,.08)}}
-.bempty{display:grid;gap:24px;justify-items:start;padding-block:8px}
-.bempty p{margin:0;font:200 clamp(22px,3vw,36px)/1.3 var(--display);letter-spacing:.04em;color:var(--g)}
 
 /* Delivery form */
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
@@ -543,3 +519,28 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
   .bctl{grid-column:2}
   .binfo strong{font-size:20px}
 }
+/* Buy now section: a small label over the product name */
+.info .eyebrow{margin:0 0 14px;font:400 11px var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--g)}
+.info .eyebrow::before{content:"";display:inline-block;width:28px;height:1px;margin-right:12px;vertical-align:.3em;background:currentColor}
+/* The menu's panes rise from the bottom (and leave upward on close); the Buy now checkout's drop from the top */
+.menu .stairs i{transform-origin:top}
+.menu.open .stairs i{transform-origin:bottom}
+
+/* The reveal's drawn left line only belongs where the item has a left border: not on stacked "Why glass" cards, and not
+   on the specs bar item that starts its second row */
+@media(max-width:760px){.grid3 div.rv-ll,.specbar div div.rv-ll:nth-child(3){background:none}}
+
+/* The checkout's steps scroll with the same glass scrollbar as the page (mouse devices; touch keeps the native overlay).
+   It sits in the gutter just right of the steps and hides when there is nothing to scroll. */
+@media (hover:hover) and (pointer:fine){
+  .bmain{scrollbar-width:none}
+  .bmain::-webkit-scrollbar{display:none}
+  .sbar.bbar{position:relative;top:auto;right:auto;bottom:auto;z-index:2;grid-column:1;grid-row:2;justify-self:end;margin-right:-16px}
+  .bag[data-step=done] .bbar{grid-column:1/-1;grid-row:2/-1}
+  .sbar.bbar.idle{visibility:hidden}
+}
+/* Fixed places in the checkout grid, so the scrollbar can share the steps' cell */
+.bmain{grid-column:1;grid-row:2}
+.bside{grid-column:2;grid-row:2}
+@media(max-width:900px){.bside{grid-column:1;grid-row:3}}
+@media (orientation:landscape) and (max-height:500px){.bside{grid-column:2;grid-row:2}}

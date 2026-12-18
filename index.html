@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GLYCE glass mousepad store</title>
-<meta name="description" content="GLYCE makes premium glass mousepads in India. Glyce Edge 2.0 in Liquid Noir: 450 × 400 mm, UV-printed, anti-slip base. ₹2,099 (was ₹2,799) with cash on delivery.">
+<title>Glyce Edge 2.0 · Liquid Noir glass mousepad</title>
+<meta name="description" content="Glyce Edge 2.0, a premium glass mousepad made in India, in Liquid Noir: 450 × 400 mm, UV-printed, anti-slip base. ₹2,099 (was ₹2,799) with cash on delivery.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
-<meta property="og:title" content="GLYCE glass mousepads">
+<meta property="og:title" content="Glyce Edge 2.0 · Liquid Noir">
 <meta property="og:description" content="Glyce Edge 2.0 in Liquid Noir. Glass, UV-printed, built for glide that never wears in.">
 <meta property="og:image" content="assets/images/top.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,7 +43,7 @@
   <div class="ticker" aria-hidden="true"><div id="tick"></div><div id="tick2"></div></div>
   <header><div class="hd">
     <a class="logo" href="#top">GLYCE</a>
-    <button class="cart" id="cartBtn">Bag (<span id="bagCount">0</span>)</button>
+    <button class="cart" id="buyTop" data-buy="edge-2-liquid-noir">Buy now</button>
     <button class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg width="28" height="8" viewBox="0 0 28 8" aria-hidden="true"><path d="M0 1h28M8 7h20" stroke="currentColor" stroke-width="1.5"/></svg>Menu</button>
   </div></header>
   <div class="progress" id="progress"></div>
@@ -110,28 +110,7 @@
   </div>
 </section>
 
-<section class="band light" id="shop">
-  <div class="wrap">
-    <div class="sec-head"><h2>Glass mousepads</h2><p>Every design is printed on glass and made in small batches.</p></div>
-    <div class="grid">
-      <a class="card" href="#product">
-        <div class="ph"><img src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir" loading="lazy" decoding="async"><img src="assets/images/base.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="tag">New</span></div>
-        <div class="meta"><div><h3>Edge 2.0</h3><p>Liquid Noir</p></div><span class="price"><s><span class="vh">Was </span>₹2,799</s> <span class="vh">now </span>₹2,099</span></div>
-      </a>
-      <div class="card">
-        <div class="ph"><div class="ghost">NEXT DROP</div><span class="tag o">Coming soon</span></div>
-        <div class="meta"><div><h3>Edge 2.0</h3><p>New colourway</p></div></div>
-        <form class="notify" id="notify" novalidate>
-          <input id="nEmail" type="email" placeholder="Email address" aria-label="Email address for drop alerts" autocomplete="email">
-          <button class="btn" type="submit">Notify me</button>
-          <p class="msg" id="nMsg" hidden></p>
-        </form>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band light" id="product" style="padding-top:0">
+<section class="band light" id="buy" aria-labelledby="buyTitle">
   <div class="wrap prod">
     <div class="gallery">
       <div class="main"><div class="gpx glassfx" id="gpx" aria-hidden="true"></div><img id="mainImg" loading="lazy" decoding="async" src="assets/images/top.jpg" alt="Glyce Edge 2.0 in Liquid Noir, top view">
@@ -150,10 +129,11 @@
       </div>
     </div>
     <div class="info">
-      <h2>Glyce Edge 2.0</h2>
+      <p class="eyebrow">Buy now</p>
+      <h2 id="buyTitle">Glyce Edge 2.0</h2>
       <p class="sub">Glass mousepad</p>
       <div class="swatch"><i aria-hidden="true"></i><span>Colour: <strong>Liquid Noir</strong></span></div>
-      <div class="row"><span class="price"><s><span class="vh">Was </span>₹2,799</s> <span class="vh">now </span>₹2,099</span><button class="btn" data-buy="edge-2-liquid-noir">Add to bag</button></div>
+      <div class="row"><span class="price"><s><span class="vh">Was </span>₹2,799</s> <span class="vh">now </span>₹2,099</span><button class="btn" data-buy="edge-2-liquid-noir">Buy now</button></div>
       <ul class="perks"><li>Cash on delivery</li><li>UPI and cards</li><li>Foam-protected packing</li></ul>
       <dl class="specs">
         <div><dt>Size</dt><dd>450 × 400 mm</dd></div>
@@ -184,6 +164,7 @@
       <details open><summary>Will my mouse work on glass?</summary><p>Most modern optical gaming mice track very well on glass. Some older laser mice can struggle on glass surfaces, so check your mouse's sensor if it's an older model.</p></details>
       <details><summary>How do I clean it?</summary><p>Wipe it with the microfibre cloth in the box. Do not use soap, oil or any cleaning liquid on the surface.</p></details>
       <details><summary>Is the glass fragile?</summary><p>The glass is hard enough that mouse feet don't scratch it. Like any glass, don't drop it on a hard floor or knock its edges.</p></details>
+      <details><summary>Can I order more than one?</summary><p>Yes. Choose how many on the first step after you press Buy now, up to 10 in one order.</p></details>
       <details><summary>How can I pay?</summary><p>UPI, debit and credit cards, or cash on delivery.</p></details>
       <details><summary>What voids the warranty?</summary><p>Any attempt to remove the foam layer under the mousepad voids the warranty.</p></details>
     </div>
@@ -193,7 +174,7 @@
 <footer class="band" id="contact">
   <div class="wrap">
     <div><span class="logo">GLYCE</span><p style="margin:0">Glass mousepads, made in India.</p></div>
-    <div><h3>Shop</h3><ul><li><a href="#product">Edge 2.0</a></li><li><a href="#shop">Next drop</a></li></ul></div>
+    <div><h3>Edge 2.0</h3><ul><li><a href="#buy">Buy now</a></li><li><a href="#specs">What it's made of</a></li><li><a href="#why">Why glass</a></li></ul></div>
     <div><h3>Help</h3><ul><li><a href="#faq">FAQ</a></li><li>Shipping policy</li><li>Returns and refunds</li><li>Privacy policy</li><li>Terms of service</li></ul></div>
     <div><h3>Contact</h3><ul><li>Instagram</li><li>Email us</li><li>WhatsApp</li></ul></div>
   </div>
@@ -201,7 +182,7 @@
 </footer>
 
 <div class="pxc glassfx" id="pxc" aria-hidden="true"></div>
-<!-- The bag and checkout: a full-screen sheet of the same glass panes as the menu. Steps: bag, delivery, payment, done.
+<!-- Buy now: a full-screen sheet of the same glass panes as the menu. Steps: order, delivery, payment, done.
      checkout.js runs it; payment itself goes through store/payments (preview now, Razorpay later). -->
 <div class="bag" id="bag" role="dialog" aria-modal="true" aria-labelledby="bTitle" aria-hidden="true">
   <div class="stairs"><i style="--o:4;--c:0"></i><i style="--o:3;--c:1"></i><i style="--o:2;--c:2"></i><i style="--o:1;--c:3"></i><i style="--o:0;--c:4"></i></div>
@@ -209,21 +190,19 @@
     <div class="btop">
       <span class="logo">GLYCE</span>
       <ol class="steps" id="steps" aria-label="Checkout steps">
-        <li data-s="bag"><b>01</b><span>Bag</span></li>
+        <li data-s="order"><b>01</b><span>Order</span></li>
         <li data-s="details"><b>02</b><span>Delivery</span></li>
         <li data-s="pay"><b>03</b><span>Payment</span></li>
       </ol>
-      <button class="mclose" id="bclose" type="button" aria-label="Close bag"><svg width="40" height="40" viewBox="0 0 68 68" aria-hidden="true"><path d="M1.5 1.5l65 65M66.5 1.5l-65 65" stroke="currentColor" stroke-width="3"/></svg></button>
+      <button class="mclose" id="bclose" type="button" aria-label="Close checkout"><svg width="40" height="40" viewBox="0 0 68 68" aria-hidden="true"><path d="M1.5 1.5l65 65M66.5 1.5l-65 65" stroke="currentColor" stroke-width="3"/></svg></button>
     </div>
 
+    <div class="sbar bbar" id="bbar" aria-hidden="true"><i><b><span></span></b></i></div>
     <div class="bmain" id="bmain">
-      <section class="bstep" data-step="bag">
-        <h2 class="bh fold" id="bTitle"><span>Your bag</span><small id="bItems"></small></h2>
+      <section class="bstep" data-step="order">
+        <h2 class="bh fold" id="bTitle"><span>Your order</span></h2>
         <div class="blines" id="lines"></div>
-        <div class="bempty fold" id="empty" hidden>
-          <p>Nothing on the glass yet.</p>
-          <button class="btn" type="button" id="emptyShop">Shop Edge 2.0</button>
-        </div>
+        <p class="bnote fold">In the box: the pad, a microfibre cloth and foam-protected packaging.</p>
       </section>
 
       <form class="bstep" data-step="details" id="order" novalidate hidden>
@@ -251,7 +230,7 @@
         <h2 class="bh fold"><span id="doneTitle">Order placed</span></h2>
         <p class="donemsg fold" id="doneMsg"></p>
         <dl class="receipt fold" id="receipt"></dl>
-        <button class="btn fold" type="button" id="doneClose">Back to the shop</button>
+        <button class="btn fold" type="button" id="doneClose">Done</button>
       </section>
     </div>
 

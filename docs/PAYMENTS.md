@@ -7,11 +7,11 @@ The storefront is ready for Razorpay. The browser side is written (`assets/js/st
 ```
 assets/js/
   main.js                  Page effects: menu, transitions, gallery, scroll animations
-  checkout.js              Bag and checkout sheet (UI only)
+  checkout.js              Buy now checkout sheet (UI only)
   store/
     config.js              Store settings: payment provider, Razorpay key id, API addresses
-    catalog.js             Products and display prices (in paise)
-    cart.js                The bag: ids and quantities, saved in localStorage
+    catalog.js             The product on sale and its display price (in paise)
+    cart.js                The order being bought: product id and quantity, saved in localStorage
     money.js               Formats paise as ₹
     api.js                 Calls to your backend
     payments/

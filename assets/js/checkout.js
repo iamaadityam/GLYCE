@@ -1,5 +1,6 @@
-// The bag and checkout: a full-screen glass sheet in four steps (bag, delivery, payment, done).
-// UI only. The bag lives in store/cart.js, prices in store/catalog.js, and paying is handed to store/payments, which
+// Buy now: a full-screen glass sheet in four steps (order, delivery, payment, done). The site sells one product, so
+// every Buy now button opens straight onto it; the shopper picks how many and checks out.
+// UI only. The order lives in store/cart.js, prices in store/catalog.js, and paying is handed to store/payments, which
 // runs the preview now and Razorpay once config.js and the backend in docs/PAYMENTS.md are set up. Nothing here
 // changes when payments go live.
 import { cart } from './store/cart.js';
@@ -10,8 +11,8 @@ import { STORE } from './store/config.js';
 
 const $ = id => document.getElementById(id);
 const bag = $('bag'), bmain = $('bmain'), form = $('order'), next = $('bNext'), back = $('bBack'), err = $('oErr');
-const STEPS = ['bag', 'details', 'pay', 'done'];
-let step = 'bag', busy = false, isOpen = false, lastFocus = null, swap = 0;
+const STEPS = ['order', 'details', 'pay', 'done'];
+let step = 'order', busy = false, isOpen = false, lastFocus = null, swap = 0;
 
 // ---------- Money ----------
 const fee = () => (cart.count() ? STORE.deliveryFee || 0 : 0);
@@ -30,10 +31,8 @@ $('payNote').textContent = isPreview()
 $('payProvider').textContent = isPreview() ? 'Preview' : 'Secured by Razorpay';
 
 // ---------- Rendering ----------
-function renderBag() {
-  const lines = cart.lines(), n = cart.count();
-  $('bagCount').textContent = n;
-  $('bItems').textContent = n ? n + (n === 1 ? ' item' : ' items') : '';
+function renderOrder() {
+  const lines = cart.lines();
   // Keep focus on the button that was pressed when the lines are redrawn
   const a = document.activeElement, keep = a && a.dataset.act && a.closest('.bline') ? [a.closest('.bline').dataset.id, a.dataset.act] : null;
   $('lines').innerHTML = lines.map((l, i) => `
@@ -43,10 +42,8 @@ function renderBag() {
       ${priceHtml(l.product.price * l.qty, (l.product.compareAt || 0) * l.qty)}
       <div class="bctl">
         <div class="qty" role="group" aria-label="Quantity"><button type="button" data-act="dec" aria-label="One fewer"${l.qty <= 1 ? ' disabled' : ''}>−</button><output aria-live="polite">${l.qty}</output><button type="button" data-act="inc" aria-label="One more"${l.qty >= STORE.maxQty ? ' disabled' : ''}>+</button></div>
-        <button class="rm" type="button" data-act="rm">Remove</button>
       </div>
     </div>`).join('');
-  $('empty').hidden = !!lines.length;
   if (keep) {
     const b = $('lines').querySelector(`.bline[data-id="${keep[0]}"] [data-act="${keep[1]}"]`);
     (b && !b.disabled ? b : $('bclose')).focus({ preventScroll: true });
@@ -65,11 +62,9 @@ function renderSummary() {
 
 function renderCta() {
   if (busy) return;
-  const empty = !cart.count();
-  next.disabled = empty && step !== 'done';
+  next.disabled = !cart.count() && step !== 'done';
   // The amount drops out of "Place order" on the narrowest phones (the total sits just above the button)
-  next.innerHTML = step === 'bag' ? 'Checkout'
-    : step === 'details' ? 'Continue'
+  next.innerHTML = step === 'order' || step === 'details' ? 'Continue'
     : METHODS[method()] && !METHODS[method()].online ? 'Place order<span class="ctap">&nbsp;· ' + formatMoney(grandTotal()) + '</span>'
     : 'Pay ' + formatMoney(grandTotal());
   back.hidden = step !== 'details' && step !== 'pay';
@@ -115,10 +110,12 @@ function showError(msg) { err.textContent = msg; err.hidden = !msg; }
 
 // ---------- Open and close ----------
 // Same stairs as the menu; the content waits for the panes (--d0) on the way in.
+// The menu's five panes, rising from the bottom instead of dropping from the top. --mw/--mh place the print across them.
+window.glyceScrollbar?.($('bbar'), bmain);
 function sizeSheet() { bag.style.setProperty('--mw', bag.clientWidth + 'px'); bag.style.setProperty('--mh', bag.clientHeight + 'px'); }
 addEventListener('resize', () => { if (isOpen) sizeSheet(); });
 
-function open(at = 'bag') {
+function open(at = 'order') {
   if (isOpen) { show(at); return; }
   isOpen = true;
   lastFocus = document.activeElement;
@@ -127,7 +124,6 @@ function open(at = 'bag') {
   show(at);
   bag.classList.add('open');
   bag.setAttribute('aria-hidden', 'false');
-  $('cartBtn').setAttribute('aria-expanded', 'true');
   window.glyceOverlay?.open([bag], close);
   setTimeout(() => bag.style.setProperty('--d0', '0s'), 1100);
   setTimeout(() => { if (isOpen) $('bclose').focus({ preventScroll: true }); }, 450);
@@ -139,10 +135,9 @@ function close() {
   bag.classList.remove('open');
   bag.setAttribute('aria-hidden', 'true');
   bag.style.removeProperty('--kb');
-  $('cartBtn').setAttribute('aria-expanded', 'false');
   window.glyceOverlay?.close();
-  // After an order, the next visit starts at the bag
-  if (step === 'done') setTimeout(() => { if (!isOpen) show('bag'); }, 700);
+  // After an order, the next Buy now starts a fresh one
+  if (step === 'done') setTimeout(() => { if (!isOpen) show('order'); }, 700);
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 }
 
@@ -205,7 +200,7 @@ function setBusy(on) {
   busy = on;
   next.disabled = on; back.disabled = on; $('bclose').disabled = on;
   bag.querySelectorAll('input,textarea,select,.qty button,.rm').forEach(el => { el.disabled = on; });
-  if (on) next.textContent = 'Processing…'; else { renderBag(); renderCta(); }
+  if (on) next.textContent = 'Processing…'; else { renderOrder(); renderCta(); }
 }
 
 async function placeOrder() {
@@ -218,7 +213,7 @@ async function placeOrder() {
   try {
     // The server prices the order itself: only ids, quantities and the delivery details go out
     const res = await pay({ items: cart.items(), customer, method: m });
-    if (res.status === 'cancelled') { showError('Payment cancelled. Your bag is still here.'); return; }
+    if (res.status === 'cancelled') { showError('Payment cancelled. You have not been charged.'); return; }
     const paid = res.status === 'paid';
     $('doneTitle').textContent = paid ? 'Payment received' : 'Order placed';
     $('doneMsg').textContent = `Thank you, ${customer.name.split(' ')[0]}. ` +
@@ -247,12 +242,12 @@ async function placeOrder() {
 
 // ---------- Wiring ----------
 next.addEventListener('click', () => {
-  if (step === 'bag') show('details');
+  if (step === 'order') show('details');
   else if (step === 'details') { if (detailsOk()) show('pay'); }
   else if (step === 'pay') placeOrder();
 });
 form.addEventListener('submit', e => { e.preventDefault(); if (detailsOk()) show('pay'); });
-back.addEventListener('click', () => show(step === 'pay' ? 'details' : 'bag'));
+back.addEventListener('click', () => show(step === 'pay' ? 'details' : 'order'));
 bag.addEventListener('change', e => { if (e.target.name === 'pay') renderCta(); });
 bag.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
 
@@ -260,24 +255,24 @@ $('lines').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b || busy) return;
   const id = b.closest('.bline').dataset.id, it = cart.items().find(i => i.id === id);
   if (!it) return;
-  if (b.dataset.act === 'rm') cart.remove(id);
-  else cart.setQty(id, it.qty + (b.dataset.act === 'inc' ? 1 : -1) || 1);
+  cart.setQty(id, it.qty + (b.dataset.act === 'inc' ? 1 : -1) || 1);
 });
 
-document.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
-  const id = b.dataset.buy;
-  if (product(id) && !cart.items().some(i => i.id === id)) cart.add(id, 1);
-  open('bag');
-}));
-$('cartBtn').setAttribute('aria-controls', 'bag');
-$('cartBtn').setAttribute('aria-expanded', 'false');
-$('cartBtn').addEventListener('click', () => open());
+// Every Buy now button names the product. An order holds that product only: anything else left in storage by an older
+// version of the site is cleared, and a quantity already chosen is kept.
+document.querySelectorAll('[data-buy]').forEach(b => {
+  b.setAttribute('aria-haspopup', 'dialog');
+  b.setAttribute('aria-controls', 'bag');
+  b.addEventListener('click', () => {
+    const id = b.dataset.buy;
+    if (!product(id)) return;
+    if (cart.items().some(i => i.id !== id)) cart.clear();
+    if (!cart.count()) cart.add(id, 1);
+    open('order');
+  });
+});
 $('bclose').addEventListener('click', close);
 $('doneClose').addEventListener('click', close);
-$('emptyShop').addEventListener('click', () => {
-  close();
-  setTimeout(() => $('product').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }), 500);
-});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) close(); });
 
 // On-screen keyboard: the sheet is fixed to the layout viewport, which the keyboard doesn't shrink (iOS Safari, Chrome
@@ -296,7 +291,7 @@ bag.addEventListener('focusin', e => {
   setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
 });
 
-cart.subscribe(() => { renderBag(); renderSummary(); });
-renderBag();
+cart.subscribe(() => { renderOrder(); renderSummary(); });
+renderOrder();
 renderSummary();
-show('bag');
+show('order');
