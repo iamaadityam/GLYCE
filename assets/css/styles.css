@@ -544,3 +544,84 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 .bside{grid-column:2;grid-row:2}
 @media(max-width:900px){.bside{grid-column:1;grid-row:3}}
 @media (orientation:landscape) and (max-height:500px){.bside{grid-column:2;grid-row:2}}
+
+/* ---------- Order step ----------
+   A wide lit stage with the pad (one per unit, stacked, up to three), then the order line and perks beside the specs. */
+.ogrid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vh,32px);align-items:start}
+.ostage{position:relative;aspect-ratio:2.1/1;min-height:240px;max-height:calc(100vh - 480px);overflow:hidden;border-radius:3px;background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px var(--hair2)}
+.ostage::after{content:"";position:absolute;inset:14px;pointer-events:none;--c:rgba(255,255,255,.55);background:linear-gradient(var(--c),var(--c)) top left/18px 1px,linear-gradient(var(--c),var(--c)) top left/1px 18px,linear-gradient(var(--c),var(--c)) top right/18px 1px,linear-gradient(var(--c),var(--c)) top right/1px 18px,linear-gradient(var(--c),var(--c)) bottom left/18px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 18px,linear-gradient(var(--c),var(--c)) bottom right/18px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 18px;background-repeat:no-repeat}
+.olight{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 55% at 50% 38%,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,0) 70%)}
+.opads{position:absolute;inset:0;display:grid;grid-template:100%/100%;place-items:center;animation:ofloat 7s ease-in-out infinite}
+.opads img{grid-area:1/1;width:auto;height:74%;max-width:none;aspect-ratio:1;object-fit:contain;border-radius:3%;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 40px 60px rgba(0,0,0,.75);
+  transform:perspective(1400px) translateY(calc(var(--k) * 22px)) rotateX(34deg) rotateZ(-12deg);filter:brightness(calc(1 - var(--k) * .28))}
+.opads img:last-child{animation:opadin .55s cubic-bezier(.22,1,.36,1)}
+@keyframes opadin{from{opacity:0;transform:perspective(1400px) translateY(-36px) rotateX(34deg) rotateZ(-12deg)}}
+@keyframes ofloat{50%{transform:translateY(-8px)}}
+.oqty{position:absolute;top:26px;right:30px;font:200 clamp(28px,3vw,44px)/1 var(--display);letter-spacing:.04em}
+.ocap{position:absolute;left:30px;bottom:26px;font:400 11px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--g)}
+.odetail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(24px,3.4vw,56px);align-items:start}
+.odetail .blines{grid-column:1}
+.odetail .ospec{grid-column:2;grid-row:1/span 2}
+.odetail .perks{grid-column:1;align-self:end}
+.ospec div:first-child{border-top:1px solid var(--hair)}
+.odetail .bline{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;padding-top:0;border-top:0;border-bottom:1px solid var(--hair);row-gap:16px}
+.odetail .bline .price{grid-column:2;align-self:start;text-align:right;padding-top:6px}
+.odetail .bline .bctl{grid-column:1/-1}
+.ospec{margin:0}
+.odetail .binfo strong{font-size:clamp(20px,1.9vw,28px)}
+.ospec div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.ospec dt{font:400 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--g);padding-top:3px}
+.ospec dd{margin:0;color:#d8d8d8}
+.odetail .perks{margin:0}
+
+/* The summary column names what's being bought on the later steps */
+.sitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding-bottom:16px}
+.sitem img{width:56px;height:56px;object-fit:contain;border-radius:3px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--hair2);padding:8px}
+.sitem span{display:grid;gap:4px;min-width:0}
+.sitem strong{font:400 14px var(--display);letter-spacing:.12em;text-transform:uppercase}
+.sitem small{font-size:13px;color:var(--g)}
+.sitem b{font:400 15px var(--display);font-weight:400}
+.bag[data-step=order] .sitem,.sitem:empty{display:none}
+
+@media(max-width:900px){
+  .ostage{aspect-ratio:16/10;max-height:46vh}
+  .odetail{grid-template-columns:minmax(0,1fr)}
+  .odetail .ospec,.odetail .perks{grid-column:1;grid-row:auto}
+  .sitem{display:none}
+}
+@media(max-width:600px){
+  .ostage{aspect-ratio:4/3}
+  .oqty{top:20px;right:22px}.ocap{left:22px;bottom:20px}
+  .ospec div{grid-template-columns:7em minmax(0,1fr)}
+  .odetail .bline .price{text-align:right}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .ogrid{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:20px}
+  .ostage{aspect-ratio:1;min-height:0;max-height:none}
+  .oqty{font-size:24px}
+}
+@media(max-width:600px){.ocap{display:none}}
+@media (orientation:landscape) and (max-height:500px){
+  .ogrid{grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}
+  .ocap{display:none}
+  .odetail .bline{grid-template-columns:minmax(0,1fr)}
+  .odetail .bline .price{grid-column:1;text-align:left;padding-top:0}
+}
+@media (orientation:landscape) and (max-height:500px){.ospec div{grid-template-columns:6.5em minmax(0,1fr);gap:10px}}
+/* The order step lays itself out by its own width (the steps' column), not the window's: in mid-size windows the
+   summary column keeps its width and leaves the steps narrow, so the details stack and the order line wraps neatly. */
+.bmain{container:bstep/inline-size}
+@container bstep (max-width:700px){
+  .odetail{grid-template-columns:minmax(0,1fr)}
+  .odetail .ospec,.odetail .perks{grid-column:1;grid-row:auto}
+  .ostage{aspect-ratio:16/10;max-height:46vh}
+}
+@container bstep (max-width:460px){
+  .odetail .bline{grid-template-columns:minmax(0,1fr)}
+  .odetail .bline .price{grid-column:1;text-align:left;padding-top:0}
+  .ospec div{grid-template-columns:7em minmax(0,1fr)}
+  .ostage{aspect-ratio:4/3}
+  .ocap{display:none}
+}
+@media (min-width:901px) and (min-height:501px){.bwrap{grid-template-columns:minmax(0,1fr) clamp(280px,30vw,380px)}}

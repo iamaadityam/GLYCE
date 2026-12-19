@@ -201,8 +201,24 @@
     <div class="bmain" id="bmain">
       <section class="bstep" data-step="order">
         <h2 class="bh fold" id="bTitle"><span>Your order</span></h2>
-        <div class="blines" id="lines"></div>
-        <p class="bnote fold">In the box: the pad, a microfibre cloth and foam-protected packaging.</p>
+        <div class="ogrid">
+          <div class="ostage fold" id="oStage" aria-hidden="true">
+            <i class="olight"></i>
+            <div class="opads" id="oPads"></div>
+            <span class="oqty" id="oQty"></span>
+            <span class="ocap">Edge 2.0 · Liquid Noir</span>
+          </div>
+          <div class="odetail">
+            <div class="blines" id="lines"></div>
+            <dl class="ospec">
+              <div class="fold"><dt>Size</dt><dd>450 × 400 mm</dd></div>
+              <div class="fold"><dt>Surface</dt><dd>Glass, UV-printed design</dd></div>
+              <div class="fold"><dt>Base</dt><dd>Full black anti-slip backing with GLYCE logo</dd></div>
+              <div class="fold"><dt>In the box</dt><dd>Pad, microfibre cloth, foam-protected packaging</dd></div>
+            </dl>
+            <ul class="perks fold"><li>Cash on delivery</li><li>UPI and cards</li><li>Foam-protected packing</li></ul>
+          </div>
+        </div>
       </section>
 
       <form class="bstep" data-step="details" id="order" novalidate hidden>
@@ -235,6 +251,7 @@
     </div>
 
     <aside class="bside" id="bside" aria-label="Order summary">
+      <div class="sitem" id="sItem"></div>
       <dl class="sum">
         <div class="s-sub"><dt>Subtotal</dt><dd id="sSub"></dd></div>
         <div class="s-save"><dt>You save</dt><dd id="sSave"></dd></div>

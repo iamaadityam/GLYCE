@@ -37,7 +37,6 @@ function renderOrder() {
   const a = document.activeElement, keep = a && a.dataset.act && a.closest('.bline') ? [a.closest('.bline').dataset.id, a.dataset.act] : null;
   $('lines').innerHTML = lines.map((l, i) => `
     <div class="bline fold" data-id="${l.id}" style="--i:${i + 1}">
-      <div class="bimg"><img src="${l.product.image}" alt=""></div>
       <div class="binfo"><strong>${l.product.name}</strong><span>${l.product.variant}${l.product.spec ? ' · ' + l.product.spec : ''}</span></div>
       ${priceHtml(l.product.price * l.qty, (l.product.compareAt || 0) * l.qty)}
       <div class="bctl">
@@ -50,7 +49,22 @@ function renderOrder() {
   }
 }
 
+// The stage shows one pad per unit ordered, stacked, up to three; past that a count says how many
+function renderStage() {
+  const l = cart.lines()[0], n = l ? l.qty : 0, shown = Math.min(n, 3);
+  $('oPads').innerHTML = l ? Array.from({ length: shown }, (_, k) =>
+    `<img src="${l.product.image}" alt="" style="--k:${shown - 1 - k}">`).join('') : '';
+  $('oQty').textContent = n > 1 ? '× ' + n : '';
+  $('sItem').innerHTML = l ? `<img src="${l.product.image}" alt=""><span><strong></strong><small></small></span><b></b>` : '';
+  if (l) {
+    $('sItem').querySelector('strong').textContent = l.product.name;
+    $('sItem').querySelector('small').textContent = l.product.variant + ' · Qty ' + n;
+    $('sItem').querySelector('b').textContent = formatMoney(l.product.price * n);
+  }
+}
+
 function renderSummary() {
+  renderStage();
   const list = listTotal(), saved = list - cart.total();
   $('sSub').textContent = formatMoney(list);
   $('sSave').textContent = formatMoney(saved);
