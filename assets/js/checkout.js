@@ -81,7 +81,9 @@ function renderCta() {
   next.innerHTML = step === 'order' || step === 'details' ? 'Continue'
     : METHODS[method()] && !METHODS[method()].online ? 'Place order<span class="ctap">&nbsp;· ' + formatMoney(grandTotal()) + '</span>'
     : 'Pay ' + formatMoney(grandTotal());
-  back.hidden = step !== 'details' && step !== 'pay';
+  // Back slides in beside Continue on the delivery and payment steps (styles key off data-step); inert keeps it out of
+  // reach while it is folded away
+  back.inert = step !== 'details' && step !== 'pay';
 }
 
 function renderShipTo() {
