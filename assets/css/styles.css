@@ -537,7 +537,13 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
   .bmain::-webkit-scrollbar{display:none}
   .sbar.bbar{position:relative;top:auto;right:auto;bottom:auto;z-index:2;grid-column:1;grid-row:2;justify-self:end;margin-right:-16px}
   .bag[data-step=done] .bbar{grid-column:1/-1;grid-row:2/-1}
-  .sbar.bbar.idle{visibility:hidden}
+  /* It arrives with the content and leaves with it: drawn down from the top once the rows have folded in, retracted at
+     once on close, and faded out while one step swaps for the next or when there is nothing to scroll */
+  .sbar.bbar{transform:scaleY(0);transform-origin:50% 0;opacity:0;
+    transition:transform .25s cubic-bezier(.55,0,.75,.2),opacity .2s ease}
+  .bag.open .sbar.bbar{transform:none;opacity:1;
+    transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d0,0s) + .2s),opacity .35s ease calc(var(--d0,0s) + .2s)}
+  .bag.open .sbar.bbar.idle,.bag.open.swap .sbar.bbar{opacity:0;pointer-events:none;transition:opacity .2s ease}
 }
 /* Fixed places in the checkout grid, so the scrollbar can share the steps' cell */
 .bmain{grid-column:1;grid-row:2}

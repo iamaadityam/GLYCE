@@ -100,6 +100,7 @@ async function show(s) {
   const my = ++swap, from = bag.querySelector('.bstep.on');
   if (from && isOpen && from.dataset.step !== s) {
     from.classList.remove('on');
+    bag.classList.add('swap');
     await new Promise(r => setTimeout(r, 200));
     if (my !== swap) return;
   }
@@ -119,6 +120,7 @@ async function show(s) {
   bmain.scrollTop = 0;
   el.offsetWidth;
   el.classList.add('on');
+  bag.classList.remove('swap');
   renderCta();
 }
 
