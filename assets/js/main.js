@@ -3,8 +3,9 @@ const $=id=>document.getElementById(id);
 // Install and offline support (sw.js sits next to index.html, so this works at a domain root or under a sub-path).
 // Registered after load so it never competes with the first paint; skipped on file:// pages.
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})},{once:true});
-const msgs=['GLYCE EDGE 2.0 IS HERE','LIQUID NOIR','FROSTED GLASS, UV-PRINTED','CASH ON DELIVERY ACROSS INDIA','MADE IN INDIA'];
-const t=msgs.map(m=>'<span>'+m+'</span><span>↓</span>').join('');$('tick').innerHTML=t;$('tick2').innerHTML=t;
+const msgs=['GLYCE EDGE 2.0 IS HERE','LIQUID NOIR','CASH ON DELIVERY ACROSS INDIA'];
+// Repeated so each of the two copies is wider than any screen, which keeps the loop seamless
+const t=[...msgs,...msgs,...msgs].map(m=>'<span>'+m+'</span><span>↓</span>').join('');$('tick').innerHTML=t;$('tick2').innerHTML=t;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // The screen height with the browser's bars shown (100svh). Unlike innerHeight it doesn't change as a phone's URL bar
 // slides in and out mid-scroll, so scroll-driven scenes don't lurch when it does.
@@ -130,7 +131,7 @@ async function go(hash){
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));menu.classList.remove('instant');
   await pixels(pxc,tileCols(),'out',true);pxc.style.pointerEvents='none';going=false;
 }
-const links=[['Buy now','#buy','Edge 2.0 in Liquid Noir, ₹2,099','EDGE 2.0  ·  LIQUID NOIR'],['Anatomy','#specs','Frosted glass, print and base','LAYER BY LAYER'],['Why glass','#why','Glide that never wears in','SAME GLIDE EVERY DAY'],['FAQ','#faq','Care, payment, warranty','QUESTIONS ANSWERED'],['Contact','#contact','Instagram, email, WhatsApp','SAY HELLO']];
+const links=[['Buy now','#buy','Edge 2.0 in Liquid Noir, ₹2,099','EDGE 2.0  ·  LIQUID NOIR'],['Anatomy','#specs','Frosted glass, print and base','LAYER BY LAYER'],['FAQ','#faq','Care, warranty, ordering','QUESTIONS ANSWERED'],['Contact','#contact','Instagram, email, WhatsApp','SAY HELLO']];
 const rep=s=>Array(4).fill('<span>'+s+'</span><img src="assets/images/top.jpg" alt="">').join('');
 $('mlinks').innerHTML=links.map(([l,h,s,loop],i)=>'<div class="ml"><a href="'+h+'" style="--i:'+i+'"><span>'+l+'</span><small>'+s+'</small><div class="sl" aria-hidden="true"><div class="loop">'+rep(loop)+'</div><div class="loop">'+rep(loop)+'</div></div></a></div>').join('');
 const menu=$('menu'),mBtn=$('menuBtn');
@@ -182,7 +183,7 @@ document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click
   document.querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
   const g=$('gpx');await pixels(g,lite?8:12,'in');
   if(b.dataset.bg)document.documentElement.style.setProperty('--surface',b.dataset.bg);
-  const c=!!b.dataset.care;$('mainImg').hidden=c;$('care').hidden=!c;if(!c){$('mainImg').src=b.dataset.src;$('mainImg').alt=b.dataset.alt;try{await $('mainImg').decode()}catch(e){}}
+  $('mainImg').src=b.dataset.src;$('mainImg').alt=b.dataset.alt;try{await $('mainImg').decode()}catch(e){}
   await pixels(g,12,'out');swapping=false;
 }));
 // Custom scrollbar, for the page (box null) or a scrolling box such as the checkout's steps (checkout.js calls it as
@@ -226,14 +227,10 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.closest('.ml'))return
   // [container, items inside it (or null for the container itself), reveal class, stagger in ms]
   // [container, items inside it (or null for the container itself), reveal classes, stagger in ms, classes for the first item if different]
   const groups=[
-    ['.specbar .wrap',':scope>div','rv rv-ll',70,'rv'],
-    ['.icons.big',':scope>li','rv',50],
     ['.gallery .main',null,'rv-tilt',0],
     ['.thumbs',':scope>button','rv',60],
     ['.info',':scope>:not(h2):not(.specs)','rv',50],
     ['.specs',':scope>div','rv rv-f rv-lb',55],
-    ['.why .grid3',null,'rv rv-f rv-lt',0],
-    ['.why .grid3',':scope>div','rv rv-ll',90,'rv'],
     ['.faq',':scope details','rv rv-f rv-lb',55],
     ['footer .wrap',':scope>div','rv',70],
     ['.legal',null,'rv rv-f rv-lt',0]

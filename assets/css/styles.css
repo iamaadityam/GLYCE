@@ -110,13 +110,6 @@ header{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-fil
 @media(max-width:760px){.hero .copy{bottom:28px}}
 
 /* Spec strip */
-.specbar{border-block:1px solid var(--hair);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.specbar .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.specbar div div{padding:clamp(20px,3vw,32px) clamp(12px,2vw,24px);border-left:1px solid var(--hair)}
-.specbar div div:first-child{border-left:0;padding-left:0}
-.specbar b{display:block;font:300 clamp(17px,2vw,24px) var(--display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.specbar span{color:var(--g);font-size:14px}
-@media(max-width:760px){.specbar .wrap{grid-template-columns:1fr 1fr}.specbar div div:nth-child(3){border-left:0;padding-left:0}.specbar div div:nth-child(n+3){border-top:1px solid var(--hair)}}
 
 /* Forms */
 input,textarea,select{font:16px Inter,sans-serif;padding:12px 14px;border:0;border-radius:2px;box-shadow:inset 0 0 0 1px var(--hair2);background:rgba(255,255,255,.03);color:var(--wh);width:100%}
@@ -132,12 +125,6 @@ input:focus,textarea:focus,select:focus{outline:0;box-shadow:inset 0 0 0 1px var
 .thumbs button{width:80px;aspect-ratio:1;padding:8px;border:0;border-radius:3px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer}
 .thumbs button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--wh)}
 .thumbs img{display:block;width:100%;height:100%;object-fit:contain}
-.thumbs .ct{display:grid;place-items:center;width:100%;height:100%;color:var(--wh);font:400 10px var(--display);letter-spacing:.2em}
-.care{width:100%;height:100%;background:var(--tile);color:var(--wh);padding:clamp(22px,5vw,56px);display:flex;flex-direction:column;justify-content:center}
-.care h3{font-size:clamp(17px,2.2vw,24px);margin-bottom:clamp(14px,2.4vw,28px)}
-.care ol{margin:0;padding-left:1.6em;display:grid;gap:clamp(10px,1.6vw,18px);font-size:clamp(15px,1.5vw,18px);line-height:1.45;color:#cfcfcf}
-.care li::marker{font-family:var(--display);color:var(--g)}
-.care strong{font-weight:600;color:var(--wh)}
 .info h2{font-size:clamp(28px,3.8vw,48px);font-weight:200}
 .info .sub{color:var(--g);margin:10px 0 24px;font:400 12px var(--display);letter-spacing:.18em;text-transform:uppercase}
 .swatch{display:flex;align-items:center;gap:12px;margin-bottom:24px;font-size:14px;color:var(--g)}
@@ -155,17 +142,7 @@ input:focus,textarea:focus,select:focus{outline:0;box-shadow:inset 0 0 0 1px var
 @media(max-width:420px){.specs div{grid-template-columns:7em 1fr}}
 
 /* Why glass */
-.why .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair)}
-.grid3 div{padding:clamp(24px,3vw,40px) clamp(16px,2.4vw,32px) 8px;border-left:1px solid var(--hair)}
-.grid3 div:first-child{border-left:0;padding-left:0}
-.grid3 b{display:block;font:200 clamp(36px,4.2vw,60px)/1 var(--display);margin-bottom:22px;color:#4a4a4a}
-.grid3 h3{font-size:15px;font-weight:400;letter-spacing:.12em;margin-bottom:10px}
-.grid3 p{color:var(--g);margin:0;font-size:15px}
-@media(max-width:760px){.why .grid3{grid-template-columns:1fr}.grid3 div{border-left:0;padding-left:0;border-bottom:1px solid var(--hair)}}
 /* The one white band: black type and black hairlines on white */
-.why{--hair:rgba(0,0,0,.14);background:var(--wh);color:var(--bk)}
-.why .sec-head p,.why .grid3 p{color:#555}
-.why .grid3 b{color:#b9b9b6}
 
 /* FAQ */
 .faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px)}
@@ -211,13 +188,6 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 
 /* Anatomy: icon row and exploded layers that open on scroll */
 .anatomy{--display:Oxanium,Inter,system-ui,sans-serif;--hair:rgba(255,255,255,.14);background:var(--bk);padding-bottom:clamp(110px,14vw,200px)}
-.ic{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 3.6;overflow:visible}
-.icons{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;gap:8px}
-.icons li{display:grid;justify-items:center;gap:8px;text-align:center}
-.icons span{font:400 9.5px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#b5b5b5}
-.icons.big{justify-content:center;gap:clamp(20px,5vw,64px);margin:0 auto clamp(48px,7vw,96px);flex-wrap:wrap}
-.icons.big span{font-size:11px;color:var(--wh)}
-.icons.big .ic{width:52px;height:52px}
 /* The exploded stack gets most of the width and most of the screen height, so the layers open up big and close */
 .explode{max-width:1520px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px)}
 /* The stack is zoomed up from the original (380px layers): --lw is a layer's width and sets the stack's height and perspective.
@@ -239,7 +209,7 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 .callouts b{grid-row:span 2;font:300 13px var(--display);color:var(--g);letter-spacing:.1em;padding-top:2px}
 .callouts strong{font:400 15px var(--display);letter-spacing:.1em;text-transform:uppercase}
 .callouts span{color:var(--g);font-size:14px;max-width:40ch}
-@media(max-width:760px){.explode{grid-template-columns:1fr}.stack{--lw:min(58vw,290px);--zm:calc(var(--lw) * .32);height:calc(var(--lw) * 1.5);margin-bottom:12px}.callouts li{padding-left:0}.callouts li::before{display:none}.icons.big{gap:18px 12px;flex-wrap:nowrap;justify-content:space-between}.icons.big .ic{width:40px;height:40px}.icons.big span{font-size:9.5px}}
+@media(max-width:760px){.explode{grid-template-columns:1fr}.stack{--lw:min(58vw,290px);--zm:calc(var(--lw) * .32);height:calc(var(--lw) * 1.5);margin-bottom:12px}.callouts li{padding-left:0}.callouts li::before{display:none}}
 
 /* Scrollbar: a thin glass sliver of the Liquid Noir print. The rail shows the print faintly; the thumb is a clear window onto it. Mouse devices only; touch keeps the native overlay. */
 .sbar{display:none}
@@ -271,12 +241,10 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 .rv{opacity:0;transform:translateY(12px)}
 .rv.rv-f{transform:none}
 .rv.in{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.25,.1,.25,1) var(--d,0s),transform 1.2s var(--glide) var(--d,0s)}
-/* Hairlines draw themselves: rows draw their bottom rule left to right, columns their divider top to bottom */
+/* Hairlines draw themselves: rows draw their rule left to right */
 .rv.rv-lb{border-bottom-color:transparent;background:linear-gradient(var(--hair),var(--hair)) 0 100%/0 1px no-repeat}
-.rv.rv-ll{border-left-color:transparent;background:linear-gradient(var(--hair),var(--hair)) 0 0/1px 0 no-repeat}
 .rv.rv-lt{border-top-color:transparent;background:linear-gradient(var(--hair),var(--hair)) 0 0/0 1px no-repeat}
 .rv.rv-lb.in,.rv.rv-lt.in{background-size:100% 1px;transition:opacity .9s ease var(--d,0s),background-size 1.4s var(--glide) var(--d,0s)}
-.rv.rv-ll.in{background-size:1px 100%;transition:opacity .9s ease var(--d,0s),transform 1.2s var(--glide) var(--d,0s),background-size 1.4s var(--glide) var(--d,0s)}
 /* Headings rise out of a mask */
 .rv-h{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .rv-h>.rv-hi{display:block;transform:translateY(100%)}
@@ -292,7 +260,6 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 .mlinks{width:min(100%,760px)}
 /* The sections after the hero slide over its scene as it drifts away */
 .hero~section,.hero~footer{position:relative;z-index:1}
-.specbar{background:var(--bk)}
 @media (prefers-reduced-motion:reduce){.hero{height:auto}.xtrack{height:auto}.xtrack .explode{position:static}}
 
 /* Browsers without small-viewport units (iOS 15.0-15.3, older Chrome) */
@@ -307,8 +274,6 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 /* Phones: callouts rise into place rather than slide in from the side (the side padding is narrower than the slide) */
 @media(max-width:760px){
   .callouts li{transform:translateY(calc((1 - var(--k,0)) * 16px))}
-  .icons.big{gap:18px 8px}.icons.big span{font-size:10.5px;letter-spacing:.04em;white-space:nowrap}
-  .thumbs .ct{font-size:11px}
   .ml a{padding:.3em 0}
 }
 @media(max-width:1100px){.specs div{grid-template-columns:7em 1fr}}
@@ -528,7 +493,6 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
 
 /* The reveal's drawn left line only belongs where the item has a left border: not on stacked "Why glass" cards, and not
    on the specs bar item that starts its second row */
-@media(max-width:760px){.grid3 div.rv-ll,.specbar div div.rv-ll:nth-child(3){background:none}}
 
 /* The checkout's steps scroll with the same glass scrollbar as the page (mouse devices; touch keeps the native overlay).
    It sits in the gutter just right of the steps and hides when there is nothing to scroll. */
