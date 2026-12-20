@@ -647,3 +647,16 @@ footer a{text-decoration:none}@media (hover:hover){footer a:hover{color:var(--wh
   transition:max-width .45s cubic-bezier(.22,1,.36,1),margin .45s cubic-bezier(.22,1,.36,1),padding .45s cubic-bezier(.22,1,.36,1),opacity .3s ease .1s}
 .bctas .bback[inert]{max-width:0;margin-right:0;padding-inline:0;opacity:0;box-shadow:none;transition-delay:0s}
 
+
+/* ---------- Frosted finish ----------
+   The pad's glass is frosted, not glossy: light spreads across it instead of streaking. --frost is a fine
+   white grain, tiled, for drawing the frosted surface. Applies to the product only; the menu's glass tiles are art. */
+:root{--frost:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .32 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+/* Hero pad: a faint frost over the print, and a broad soft sheen in place of a sharp specular streak */
+.pad .glass::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--frost) 0 0/180px 180px,rgba(255,255,255,.02);opacity:.5}
+.pad i.glint{background:linear-gradient(108deg,transparent 28%,rgba(255,255,255,.03) 40%,rgba(255,255,255,.075) 50%,rgba(255,255,255,.03) 60%,transparent 72%)}
+/* Product gallery: the light that crosses it on reveal is diffuse too */
+.gallery .main::before{background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.045) 42%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.045) 58%,transparent 75%)}
+/* Anatomy: the top layer is a frosted pane, see-through with a fine grain and no reflection line */
+.l1{background:var(--frost) 0 0/180px 180px,linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.05) 50%,rgba(255,255,255,.08));background-color:rgba(255,255,255,.03);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 0 40px rgba(255,255,255,.05)}

@@ -1,6 +1,6 @@
 # GLYCE
 
-Single-product site for the Glyce Edge 2.0 glass mousepad in Liquid Noir. Each GLYCE product gets its own site like this one.
+Single-product site for the Glyce Edge 2.0 frosted glass mousepad in Liquid Noir. Each GLYCE product gets its own site like this one.
 A plain static site: no build step, no dependencies.
 
 ## Structure

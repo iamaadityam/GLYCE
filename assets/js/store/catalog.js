@@ -8,7 +8,7 @@ export const PRODUCTS = {
     id: 'edge-2-liquid-noir',
     name: 'Glyce Edge 2.0',
     variant: 'Liquid Noir',
-    spec: '450 × 400 mm',
+    spec: 'Frosted · 450 × 400 mm',
     price: 209900,
     compareAt: 279900,
     image: 'assets/images/top.jpg',
