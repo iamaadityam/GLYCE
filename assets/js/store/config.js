@@ -26,9 +26,10 @@ export const STORE = {
   },
 
   // Your backend. Razorpay needs a server: it creates the order with your secret key and checks the
-  // payment signature. Use '/api' if the API is on the same domain, or a full URL such as 'https://api.glyce.in'.
+  // payment signature. 'api' (no leading slash) is relative to the page, so it stays inside this site when it's served
+  // under a path such as glyceperipherals.in/liquid-noir/. Or use a full URL such as 'https://api.example.com'.
   api: {
-    base: '/api',
+    base: 'api',
     createOrder: '/orders',          // POST: price the cart and create a Razorpay order
     verifyPayment: '/payments/verify', // POST: check the Razorpay signature and mark the order paid
     placeCodOrder: '/orders/cod',    // POST: record a cash on delivery order

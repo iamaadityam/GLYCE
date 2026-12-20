@@ -1,6 +1,9 @@
 # GLYCE
 
-Single-product site for the Glyce Edge 2.0 frosted glass mousepad in Liquid Noir. Each GLYCE product gets its own site like this one.
+Single-product site for the Glyce Edge 2.0 frosted glass mousepad in Liquid Noir, at https://www.glyceperipherals.in/liquid-noir/.
+Each GLYCE product gets its own site like this one. The GLYCE homepage (the GLYCE-home repo) owns the domain and
+serves this site under `/liquid-noir/` by proxying to this project's own address, https://glyce-six.vercel.app/.
+The GLYCE logo links back to the homepage.
 A plain static site: no build step, no dependencies.
 
 ## Structure
@@ -45,7 +48,7 @@ The site installs as an app ("Install" in Chrome and Edge, "Add to Home Screen" 
 
 - **On every deploy, bump `VERSION` in `sw.js`.** The new worker then stores fresh copies, takes over at once and clears the old ones.
 - If you add a file the page loads at start (a new script module, say), add it to `PRECACHE` in `sw.js` as well.
-- Every path is relative, so the same files work at a domain root (Vercel) and under `/GLYCE/` (GitHub Pages).
+- Every path is relative, so the same files work at a domain root (glyce-six.vercel.app) and under a path (`/liquid-noir/` on glyceperipherals.in). Keep it that way: a path starting with `/` would point at the homepage.
 - While editing locally, tick "Update on reload" in DevTools → Application → Service workers, or changes to images can take a second reload to show.
 
 ## Notes
