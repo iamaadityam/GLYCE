@@ -83,7 +83,11 @@ function renderCta() {
     : 'Pay ' + formatMoney(grandTotal());
   // Back slides in beside Continue on the delivery and payment steps (styles key off data-step); inert keeps it out of
   // reach while it is folded away
-  back.inert = step !== 'details' && step !== 'pay';
+  // (the attribute, not the property, so the styles see it in browsers without inert too)
+  const away = step !== 'details' && step !== 'pay';
+  back.toggleAttribute('inert', away);
+  back.tabIndex = away ? -1 : 0;
+  bag.querySelectorAll('.ptile').forEach(t => t.classList.toggle('sel', t.querySelector('input').checked));
 }
 
 function renderShipTo() {
@@ -129,20 +133,21 @@ function showError(msg) { err.textContent = msg; err.hidden = !msg; }
 // ---------- Open and close ----------
 // Same stairs as the menu; the content waits for the panes (--d0) on the way in.
 // The menu's five panes, rising from the bottom instead of dropping from the top. --mw/--mh place the print across them.
-window.glyceScrollbar?.($('bbar'), bmain);
-function sizeSheet() { bag.style.setProperty('--mw', bag.clientWidth + 'px'); bag.style.setProperty('--mh', bag.clientHeight + 'px'); }
+if (window.glyceScrollbar) window.glyceScrollbar($('bbar'), bmain);
+function sizeSheet() { const w = bag.clientWidth, h = bag.clientHeight; bag.style.setProperty('--mw', w + 'px'); bag.style.setProperty('--mh', h + 'px'); }
 addEventListener('resize', () => { if (isOpen) sizeSheet(); });
 
 function open(at = 'order') {
   if (isOpen) { show(at); return; }
   isOpen = true;
+  bag.classList.remove('rest');
   lastFocus = document.activeElement;
   sizeSheet();
   bag.style.setProperty('--d0', '.45s');
   show(at);
   bag.classList.add('open');
   bag.setAttribute('aria-hidden', 'false');
-  window.glyceOverlay?.open([bag], close);
+  if (window.glyceOverlay) window.glyceOverlay.open([bag], close);
   setTimeout(() => bag.style.setProperty('--d0', '0s'), 1100);
   setTimeout(() => { if (isOpen) $('bclose').focus({ preventScroll: true }); }, 450);
 }
@@ -152,8 +157,10 @@ function close() {
   isOpen = false;
   bag.classList.remove('open');
   bag.setAttribute('aria-hidden', 'true');
+  // Once it has folded away, nothing in it moves until it is opened again
+  setTimeout(() => { if (!isOpen) bag.classList.add('rest'); }, 1000);
   bag.style.removeProperty('--kb');
-  window.glyceOverlay?.close();
+  if (window.glyceOverlay) window.glyceOverlay.close();
   // After an order, the next Buy now starts a fresh one
   if (step === 'done') setTimeout(() => { if (!isOpen) show('order'); }, 700);
   if (lastFocus) lastFocus.focus({ preventScroll: true });

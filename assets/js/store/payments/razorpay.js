@@ -9,13 +9,14 @@ import { api } from '../api.js';
 let loading = null;
 function loadCheckout(src) {
   if (window.Razorpay) return Promise.resolve();
-  return loading ||= new Promise((resolve, reject) => {
+  if (!loading) loading = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src; s.async = true;
     s.onload = () => resolve();
     s.onerror = () => { loading = null; reject(new Error('Could not load the payment window. Check your connection and try again.')); };
     document.head.append(s);
   });
+  return loading;
 }
 
 export async function pay({ items, customer, method }) {

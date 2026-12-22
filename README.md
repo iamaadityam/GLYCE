@@ -22,7 +22,9 @@ assets/
   js/checkout.js      Buy now checkout sheet (UI only)
   js/store/           Config, product, order, API client and payment providers
   images/             Product photos
+  fonts/              Oxanium and Inter (SIL Open Font License), so nothing loads from Google
   icons/              App and home-screen icons, made from images/top.jpg
+vercel.json           How long browsers may reuse files
 docs/PAYMENTS.md      How to turn on Razorpay
 ```
 
@@ -44,9 +46,9 @@ The site root is the repository root, so any static host works with no configura
 
 ## Installable app (PWA)
 
-The site installs as an app ("Install" in Chrome and Edge, "Add to Home Screen" on iPhone and Android) and opens offline after the first visit. `sw.js` keeps the page, its styles and scripts, the product images and the fonts; the page, styles and scripts are always fetched fresh when online. Payments and any API calls are never cached.
+The site installs as an app ("Install" in Chrome and Edge, "Add to Home Screen" on iPhone and Android) and opens offline after the first visit. `sw.js` keeps the page, its styles and scripts, the product images and the fonts; the page itself is always fetched fresh when online, and it names the exact version of the styles and scripts it needs. Payments and any API calls are never cached.
 
-- **On every deploy, bump `VERSION` in `sw.js`.** The new worker then stores fresh copies, takes over at once and clears the old ones.
+- **On every deploy, bump `VERSION` in `sw.js` and the three `?v=` numbers in `index.html` to the same value.** The new worker then stores fresh copies, takes over at once and clears the old ones. Without the bump, returning visitors can keep the old styles and scripts for a day or more (`vercel.json` lets browsers reuse them without asking).
 - If you add a file the page loads at start (a new script module, say), add it to `PRECACHE` in `sw.js` as well.
 - Every path is relative, so the same files work at a domain root (glyce-six.vercel.app) and under a path (`/liquid-noir/` on glyceperipherals.in). Keep it that way: a path starting with `/` would point at the homepage.
 - While editing locally, tick "Update on reload" in DevTools → Application → Service workers, or changes to images can take a second reload to show.

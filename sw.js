@@ -1,15 +1,17 @@
 /* GLYCE service worker: makes the store installable and lets it open offline.
    - The store page: network first, with a 3 s limit. Online, every visit gets the latest deploy; offline or on a
      stalled connection, the last copy opens instead. Other pages come from the network; offline, the not-found page.
-   - Scripts and stylesheets: network first too, so a fresh page never runs with an old main.js (it finds its elements
-     by id). A page that was opened from the cache gets its scripts and styles from the cache, so the two always match.
-   - Images, icons, the manifest and the Google Fonts files: stale-while-revalidate (the cached copy at once, refreshed
-     in the background). Fonts are kept only as proper CORS responses, never as opaque ones.
+   - Scripts and stylesheets with a version in their address (index.html asks for main.js?v=16, say): the cached copy at
+     once, with no wait. A new deploy asks for a new address, so a fresh page never runs with an old main.js.
+   - Other scripts (the modules under store/): network first too. A page that was opened from the cache gets them from the
+     cache, so the two always match.
+   - Images, icons, fonts and the manifest: stale-while-revalidate (the cached copy at once, refreshed in the background).
    - Never cached: anything but GET, every other host (Razorpay Checkout, any API), and any path on this site outside
      the files below and assets/ (an /api on the same domain, say).
    Paths are relative to this file, so it runs unchanged at a domain root (Vercel) or under /GLYCE/ (GitHub Pages).
-   Bump VERSION on every deploy: the new worker precaches fresh copies, takes over at once and deletes the old cache. */
-const VERSION = '15';
+   Bump VERSION on every deploy, and the ?v= numbers in index.html with it: the new worker precaches fresh copies, takes
+   over at once and deletes the old cache. */
+const VERSION = '16';
 const CACHE = 'glyce-v' + VERSION;
 const ROOT = new URL('./', self.location).href;           // https://<user>.github.io/GLYCE/ or https://<site>/
 const at = path => new URL(path, ROOT).href;
@@ -17,7 +19,6 @@ const PAGE = at('./');                                    // index.html, as the 
 const NOT_FOUND = at('404.html');
 const ASSETS = at('assets/');
 const STORE_PATHS = [new URL(PAGE).pathname, new URL('index.html', ROOT).pathname];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const PAGE_TIMEOUT = 3000;
 const CODE_TIMEOUT = 3000;
 
@@ -27,9 +28,9 @@ const PRECACHE = [
   './',
   'manifest.webmanifest',
   'favicon.svg',
-  'assets/css/styles.css',
-  'assets/js/main.js',
-  'assets/js/checkout.js',
+  'assets/css/styles.css?v=' + VERSION,
+  'assets/js/main.js?v=' + VERSION,
+  'assets/js/checkout.js?v=' + VERSION,
   'assets/js/store/config.js',
   'assets/js/store/catalog.js',
   'assets/js/store/money.js',
@@ -40,7 +41,10 @@ const PRECACHE = [
   'assets/js/store/payments/cod.js',
   'assets/js/store/payments/razorpay.js',
   'assets/images/top.jpg',
-  'assets/images/base.jpg'
+  'assets/images/base.jpg',
+  'assets/fonts/oxanium-latin.woff2',
+  'assets/fonts/inter-latin.woff2',
+  'assets/fonts/inter-rupee.woff2'
 ].map(at);
 const PRECACHED = new Set(PRECACHE);
 const CODE = new Set(['script', 'style']);
@@ -59,16 +63,16 @@ const settle = async res => res.redirected
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Straight from the server, past the HTTP cache (GitHub Pages lets files go stale for 10 minutes), so a new
-    // version never stores old copies. A missing file fails the install and the previous worker stays in charge.
+    // Always checked with the server, so a new version never stores old copies, but a file the page has just downloaded
+    // isn't sent again if it hasn't changed. A missing file fails the install and the previous worker stays in charge.
     await Promise.all(PRECACHE.map(async url => {
-      const res = await fetch(url, { cache: 'reload' });
+      const res = await fetch(url, { cache: 'no-cache' });
       if (!res.ok) throw new Error('Precache failed: ' + res.status + ' ' + url);
       await cache.put(url, await settle(res));
     }));
     // The not-found page is optional: some hosts answer it with a 404 status, and it must never block the install
     try {
-      const res = await fetch(NOT_FOUND, { cache: 'reload' });
+      const res = await fetch(NOT_FOUND, { cache: 'no-cache' });
       if (res.ok || res.status === 404) await cache.put(NOT_FOUND, await settle(res));
     } catch (e) { /* offline unknown pages will just fail */ }
     await self.skipWaiting();
@@ -119,6 +123,17 @@ function staleWhileRevalidate(event) {
   return { response, done: network.then(() => saving, () => {}).catch(() => {}) };
 }
 
+// A versioned script or stylesheet: the stored copy, or the network's, which is then stored. A page of a newer version is
+// stored as soon as it is opened, so its scripts and styles have to be stored with it.
+function cacheFirst(req) {
+  let saving;
+  const response = match(req).then(hit => hit || fetch(req).then(res => {
+    if (keep(res)) saving = put(req, res.clone()).catch(() => {});
+    return res;
+  }));
+  return { response, done: response.then(() => saving, () => {}) };
+}
+
 // Any page other than the store (README.md, a mistyped address): the network's answer; offline, the not-found page
 function otherPage(event, request) {
   const response = request.catch(async () => (await match(NOT_FOUND)) || Response.error());
@@ -131,18 +146,15 @@ self.addEventListener('fetch', event => {
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;   // a DevTools request fetch() can't make
   const url = new URL(req.url);
   let job;
-  if (url.origin !== self.location.origin) {
-    // Google Fonts (requested with CORS) are kept so the store keeps its type offline. Every other host goes straight
-    // to the network, untouched.
-    if (!FONT_HOSTS.includes(url.hostname) || req.mode !== 'cors') return;
-    job = staleWhileRevalidate(event);
-  } else if (req.mode === 'navigate') {
+  if (url.origin !== self.location.origin) return;   // every other host goes straight to the network, untouched
+  if (req.mode === 'navigate') {
     // Navigation preload starts the page request while this worker boots; fall back to a plain fetch without it
     const request = Promise.resolve(event.preloadResponse).then(res => res || fetch(req));
     job = STORE_PATHS.includes(url.pathname) ? networkFirst(event, PAGE, PAGE_TIMEOUT, request) : otherPage(event, request);
   } else {
     if (!url.href.startsWith(ASSETS) && !PRECACHED.has(url.href)) return;     // /api and the like: never cached
     if (!CODE.has(req.destination)) job = staleWhileRevalidate(event);
+    else if (url.searchParams.has('v')) job = cacheFirst(req);
     else if (cachedPages.has(event.clientId)) job = { response: match(req).then(hit => hit || fetch(req)), done: Promise.resolve() };
     else job = networkFirst(event, req, CODE_TIMEOUT, fetch(req));
   }
