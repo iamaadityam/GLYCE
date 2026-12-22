@@ -256,16 +256,20 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.closest('.ml'))return
     ['footer .wrap',':scope>div','rv',70],
     ['.legal',null,'rv rv-f rv-lt',0]
   ];
-  const io=new IntersectionObserver(es=>{const n=new Map();es.forEach(e=>{
+  const left=new Set(),show=es=>{const n=new Map();es.forEach(e=>{
     if(!e.isIntersecting)return;const t=e.target,r=e.boundingClientRect;
     // Items of one group that arrive together (a row on wider screens) come in one after another; one arriving alone,
     // or one already passed above the screen, comes in at once
     if(t._grp){const on=r.bottom>0&&r.top<innerHeight,i=n.get(t._grp)||0;t.style.setProperty('--d',on?D(i,t._step):'0s');if(on)n.set(t._grp,i+1)}
-    t._rv.forEach(el=>el.classList.add('in'));io.unobserve(t)});
+    t._rv.forEach(el=>el.classList.add('in'));io.unobserve(t);left.delete(t)})};
   // The huge top margin counts everything above the screen as seen, so a jump past a section (menu link, reload mid-page)
   // still reveals it; the bottom margin waits until an item is a little way onto the screen.
-  },{rootMargin:'100000px 0px -12% 0px'});
-  const watch=(box,els)=>{box._rv=els;io.observe(box)};
+  const io=new IntersectionObserver(show,{rootMargin:'100000px 0px -12% 0px'});
+  // On a tall screen the page ends before the last items get that far up, so they come in once the end of the page is reached
+  const foot=document.querySelector('footer'),end=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting&&e.intersectionRatio>.99))return;end.disconnect();
+    show([...left].map(t=>({target:t,isIntersecting:true,boundingClientRect:t.getBoundingClientRect()})))},{rootMargin:'100000px 0px 8px 0px',threshold:[.99,1]});
+  if(foot)end.observe(foot);
+  const watch=(box,els)=>{box._rv=els;left.add(box);io.observe(box)};
   // Section headings rise from a mask, their intro line follows
   document.querySelectorAll('.sec-head h2,.info h2').forEach(h=>{
     h.innerHTML='<span class="rv-hi">'+h.innerHTML+'</span>';h.classList.add('rv-h');
